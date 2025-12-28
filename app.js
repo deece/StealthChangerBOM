@@ -188,6 +188,7 @@ function render(rowsUnmerged) {
       })
       .map(r => ({
         part: r.part,
+        magnetic: !!r.magnetic,
         component: r.component,
         qty: qtyToString(r.qty),
         unit: r.unit || ""
@@ -200,6 +201,7 @@ function render(rowsUnmerged) {
       if (!map.has(key)) {
         map.set(key, {
           part: r.part,
+          magnetic: !!r.magnetic,
           unit: r.unit || "",
           qty: r.qty,
           components: new Set([r.component])
@@ -208,6 +210,7 @@ function render(rowsUnmerged) {
         const cur = map.get(key);
         cur.qty = qtyAdd(cur.qty, r.qty);
         cur.components.add(r.component);
+        cur.magnetic = cur.magnetic || !!r.magnetic;
       }
     }
 
@@ -218,6 +221,7 @@ function render(rowsUnmerged) {
       })
       .map(r => ({
         part: r.part,
+        magnetic: r.magnetic,
         component: Array.from(r.components).sort().join("; "),
         qty: qtyToString(r.qty),
         unit: r.unit
@@ -228,6 +232,13 @@ function render(rowsUnmerged) {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${escapeHtml(r.part)}</strong></td>
+      <td style="text-align:center;">
+        ${
+          r.magnetic
+            ? `<span title="Must be ferromagnetic steel (not aluminium or stainless)">✓</span>`
+            : ""
+        }
+      </td>
       <td class="muted">${escapeHtml(r.component)}</td>
       <td>${escapeHtml(r.qty)}</td>
       <td class="muted">${escapeHtml(r.unit)}</td>
