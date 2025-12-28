@@ -90,31 +90,9 @@ function bomDockWiper(cfg) {
   const rows = [];
 
   rows.push(
-    { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(4 * n), unit: "pcs" },
-    { component: "Dock Wiper", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" },
-    { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(n), unit: "pcs" } // wiper-only
-  );
-
-  if (cfg.wiperType === "SpringSteel") {
-    rows.push(
-      { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(2 * n), unit: "pcs" },
-      { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(2 * n), unit: "pcs" },
-      { component: "Dock Wiper", part: "Spring Steel 7.2x34 mm", qty: qtyNumber(n), unit: "pcs" }
-    );
-  } else {
-    rows.push(
-      { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(n), unit: "pcs" },
-      { component: "Dock Wiper", part: "M3x16 BHCS", qty: qtyNumber(n), unit: "pcs" },
-      { component: "Dock Wiper", part: "M4 Spring (cut to 2 mm)", qty: qtyNumber(n), unit: "pcs" }
-    );
-  }
-
-  if (cfg.ptfeAddon === "Yes") {
-    rows.push(
-      { component: "Dock Wiper", part: "M3x6 BHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(n), unit: "pcs" },
       { component: "Dock Wiper", part: "PTFE Tube (wiper)", qty: qtyNumber(15 * n), unit: "mm" }
-    );
-  }
+  );
 
   return rows;
 }

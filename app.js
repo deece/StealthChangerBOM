@@ -122,8 +122,6 @@ function buildConfigFromUI() {
     dockHeight: el("dockHeight").value,
     frameType: el("frameType").value,
     blockerType: el("blockerType").value,
-    wiperType: el("wiperType").value,
-    ptfeAddon: el("ptfeAddon").value,
     shuttleType: el("shuttleType").value,
     topHatType: el("topHatType").value,
     doorBufferType: el("doorBufferType").value,
@@ -341,7 +339,7 @@ function init() {
 
   const ids = [
     "printerModel","extrusionSize","dockWidth","dockHeight","frameType",
-    "blockerType","wiperType","ptfeAddon","shuttleType","topHatType",
+    "blockerType","shuttleType","topHatType",
     "doorBufferType","includeAxisScope","includeSexball"
   ];
   for (const id of ids) el(id).addEventListener("change", recalc);
