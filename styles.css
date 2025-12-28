@@ -123,3 +123,11 @@ summary .muted.small {
   opacity: 0.7;
   font-size: 12px;
   line-height: 1.35;
+}
+
+/* ---------- BOM table header alignment ---------- */
+
+#bomTable thead th {
+  text-align: left;
+}
+
