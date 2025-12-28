@@ -26,7 +26,10 @@ const CROSSBAR_LENGTHS = {
  ************************************************************/
 
 function qtyNumber(n) { return { kind: "number", n }; }
-function qtyRange(min, max) { return { kind: "range", min, max }; }
+function qtyRange(min, max) {
+  // BOM rule: always assume worst-case quantity
+  return { kind: "number", n: max };
+}
 
 /************************************************************
  * BOM component generators
