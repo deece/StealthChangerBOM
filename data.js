@@ -327,13 +327,13 @@ function bomTopHat(cfg) {
   rows.push(
     {
       component: "Top Hat",
-      part: `2020 Extrusion ${geo.vertical.length} mm`,
+      part: `${cfg.extrusionSize} Extrusion ${geo.vertical.length} mm`,
       qty: qtyNumber(geo.vertical.count),
       unit: "pcs"
     },
     {
       component: "Top Hat",
-      part: `2020 Extrusion ${geo.horizontal.length} mm`,
+      part: `${cfg.extrusionSize} Extrusion ${geo.horizontal.length} mm`,
       qty: qtyNumber(geo.horizontal.count),
       unit: "pcs"
     }
@@ -394,10 +394,10 @@ function bomDoorBuffer(cfg) {
     );
     if (cb.draftshift != null) {
       rows.push({
-        component: "Door Buffer / Crossbar",
-        part: `Crossbar extrusion (${cfg.extrusionSize})`,
-        qty: qtyNumber(cb.draftshift),
-        unit: "mm"
+        component: "Door Buffer",
+        part: `${cfg.extrusionSize} extrusion ${cb.draftshift} mm`,
+        qty: 1,
+        unit: "pcs"
       });
     }
   }
@@ -414,10 +414,10 @@ function bomDoorBuffer(cfg) {
     const len = cb.ldo ?? cb.draftshift;
     if (len != null) {
       rows.push({
-        component: "Door Buffer / Crossbar",
-        part: `Crossbar extrusion (${cfg.extrusionSize})`,
-        qty: qtyNumber(len),
-        unit: "mm"
+        component: "Door Buffer",
+        part: `${cfg.extrusionSize} extrusion ${cb.ldo} mm`,
+        qty: 1,
+        unit: "pcs"
       });
     }
   }
