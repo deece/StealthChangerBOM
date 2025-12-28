@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StealthChanger BOM Builder</title>
+
+    <!-- Dark theme styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Data first (BOM rules, constants) -->
+    <script src="data.js"></script>
+
+    <!-- App logic after DOM is parsed -->
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <h1>StealthChanger BOM Builder</h1>
+
+    <h2>Build Choices</h2>
+
+    <!-- Build choices grid -->
+    <div class="grid" id="controls">
+        <div>
+            <label for="printerModel">Printer model</label>
+            <select id="printerModel">
+                <option>Voron 250</option>
+                <option>Voron 300</option>
+                <option selected>Voron 350</option>
+                <option>Micron 180</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="extrusionSize">Extrusion size</label>
+            <select id="extrusionSize">
+                <option value="2020" selected>2020 (Voron)</option>
+                <option value="1515">1515 (Micron)</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="toolheadCount">Number of toolheads (docks)</label>
+            <input id="toolheadCount" type="number" min="1" max="12" value="6" />
+        </div>
+
+        <div>
+            <label for="dockWidth">Dock width</label>
+            <select id="dockWidth">
+                <option value="Standard" selected>Standard</option>
+                <option value="Wide">Wide</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="dockHeight">Dock height</label>
+            <select id="dockHeight">
+                <option value="Standard" selected>Standard</option>
+                <option value="Stubby">Stubby</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="frameType">Frame type</label>
+            <select id="frameType">
+                <option value="Standard" selected>Standard</option>
+                <option value="Short">Short</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="blockerType">Blocker type (1 per dock)</label>
+            <select id="blockerType">
+                <option value="SpringSteel" selected>Spring Steel</option>
+                <option value="Cup">Cup</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="wiperType">Dock wiper type (1 per dock)</label>
+            <select id="wiperType">
+                <option value="SpringSteel" selected>Spring Steel</option>
+                <option value="Cup">Cup</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="ptfeAddon">PTFE add-on (per dock)</label>
+            <select id="ptfeAddon">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="shuttleType">Shuttle type</label>
+            <select id="shuttleType">
+                <option value="Printed">Printed</option>
+                <option value="FysetcCNC">Fysetc CNC</option>
+                <option value="LDOCNC">LDO CNC</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="topHatType">Top hat type</label>
+            <select id="topHatType">
+                <option value="None">None</option>
+                <option value="Printed">Printed</option>
+                <option value="Extrusion">Extrusion</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="doorBufferType">Door buffer type</label>
+            <select id="doorBufferType">
+                <option value="None">None</option>
+                <option value="Standard">Standard</option>
+                <option value="LDO">LDO</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="includeAxisScope">Include AxisScope</label>
+            <select id="includeAxisScope">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="includeSexball">Include Sexball probe</label>
+            <select id="includeSexball">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Toolheads: full-width, separate row -->
+    <section class="section toolhead-section">
+        <details open>
+            <summary>
+                <strong>Toolhead types per dock</strong>
+                <span class="muted small">(one selection per dock)</span>
+            </summary>
+
+            <div id="toolheadPickers" class="toolheads"></div>
+
+            <div class="muted small toolhead-help">
+                Toolhead choice affects:
+                <code>Dock Base</code> and <code>Docking</code>.
+            </div>
+        </details>
+    </section>
+
+    <!-- Actions / status row -->
+    <div class="actions-row">
+        <div class="row">
+            <button id="exportBtn">Export CSV</button>
+        </div>
+    </div>
+
+    <h2>Computed BOM</h2>
+    <span id="warnings" class="pill warn" style="display:none;"></span>
+
+    <div class="row">
+        <span class="pill" id="dockSummary"></span>
+        <span class="pill" id="toolheadSummary"></span>
+        <span class="pill" id="sortSummary"></span>
+        <span id="crossbarInfo" class="pill"></span>
+    </div>
+
+    <table id="bomTable">
+        <thead>
+            <tr>
+                <th id="thPart" title="Sort by Part (merged)">Part</th>
+                <th id="thComponent" title="Sort by Component (unmerged)">Component</th>
+                <th style="width: 14%;">Total Qty</th>
+                <th style="width: 12%;">Unit</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</body>
+
+</html>

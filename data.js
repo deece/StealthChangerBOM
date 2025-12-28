@@ -1,0 +1,383 @@
+/************************************************************
+ * Static data
+ ************************************************************/
+
+const TOOLHEAD_TYPES = [
+  "DragonBurner",
+  "StealthBurner",
+  "MiniSB",
+  "Anthead",
+  "Blackbird",
+  "XOL",
+  "Yavoth",
+  "Jabberwocky",
+  "A4T"
+];
+
+const CROSSBAR_LENGTHS = {
+  "Voron 250": { draftshift: 400, ldo: 370 },
+  "Voron 300": { draftshift: 450, ldo: 420 },
+  "Voron 350": { draftshift: 500, ldo: 470 },
+  "Micron 180": { draftshift: 302, ldo: null }
+};
+
+/************************************************************
+ * Quantity helpers (data-only, no DOM)
+ ************************************************************/
+
+function qtyNumber(n) { return { kind: "number", n }; }
+function qtyRange(min, max) { return { kind: "range", min, max }; }
+
+/************************************************************
+ * BOM component generators
+ ************************************************************/
+
+function bomDockFrame(cfg) {
+  const n = cfg.toolheadCount;
+  return [
+    { component: "Dock Frame", part: "M3x16 SHCS", qty: qtyNumber(4 * n), unit: "pcs" },
+    { component: "Dock Frame", part: "M3 Heat Inserts", qty: qtyNumber(6 * n), unit: "pcs" }
+  ];
+}
+
+function bomDockCore(cfg) {
+  const n = cfg.toolheadCount;
+  const rows = [];
+
+  rows.push({
+    component: "Dock Core",
+    part: "M3 Heat Inserts",
+    qty: qtyRange(4 * n, 7 * n),
+    unit: "pcs"
+  });
+
+  if (cfg.dockWidth === "Standard") {
+    rows.push({
+      component: "Dock Core",
+      part: "M3x20 SHCS",
+      qty: qtyNumber(6 * n),
+      unit: "pcs"
+    });
+  } else {
+    rows.push(
+      { component: "Dock Core", part: "M3x20 SHCS", qty: qtyNumber(2 * n), unit: "pcs" },
+      { component: "Dock Core", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" }
+    );
+  }
+
+  rows.push({
+    component: "Dock Core",
+    part: cfg.dockHeight === "Stubby" ? "M3x40 SHCS" : "M3x50 SHCS",
+    qty: qtyNumber(2 * n),
+    unit: "pcs"
+  });
+
+  rows.push({
+    component: "Dock Core",
+    part: "M3x10 SHCS",
+    qty: qtyNumber(2 * n),
+    unit: "pcs"
+  });
+
+  return rows;
+}
+
+function bomDockWiper(cfg) {
+  const n = cfg.toolheadCount;
+  const rows = [];
+
+  rows.push(
+    { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(4 * n), unit: "pcs" },
+    { component: "Dock Wiper", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" },
+    { component: "Dock Wiper", part: "RTV High-Temp Silicone", qty: qtyNumber(n), unit: "unit" },
+    { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(n), unit: "pcs" } // wiper-only
+  );
+
+  if (cfg.wiperType === "SpringSteel") {
+    rows.push(
+      { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(2 * n), unit: "pcs" },
+      { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(2 * n), unit: "pcs" },
+      { component: "Dock Wiper", part: "Spring Steel 7.2x34 mm", qty: qtyNumber(n), unit: "pcs" }
+    );
+  } else {
+    rows.push(
+      { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Wiper", part: "M3x16 BHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Wiper", part: "M4 Spring (cut to 2 mm)", qty: qtyNumber(n), unit: "pcs" }
+    );
+  }
+
+  if (cfg.ptfeAddon === "Yes") {
+    rows.push(
+      { component: "Dock Wiper", part: "M3x6 BHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Wiper", part: "PTFE Tube (wiper)", qty: qtyNumber(15 * n), unit: "mm" }
+    );
+  }
+
+  return rows;
+}
+
+function bomDockBlocker(cfg) {
+  const n = cfg.toolheadCount;
+  const rows = [
+    { component: "Dock Blocker", part: "M3 Heat Inserts", qty: qtyNumber(6 * n), unit: "pcs" },
+    { component: "Dock Blocker", part: "RTV Silicone", qty: qtyNumber(n), unit: "unit" }
+  ];
+
+  if (cfg.blockerType === "SpringSteel") {
+    rows.push({
+      component: "Dock Blocker",
+      part: "Spring Steel 7x0.1x36 mm",
+      qty: qtyNumber(n),
+      unit: "pcs"
+    });
+  } else {
+    rows.push(
+      { component: "Dock Blocker", part: "M3x16 SHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Blocker", part: "Pen Spring", qty: qtyNumber(n), unit: "pcs" }
+    );
+  }
+
+  return rows;
+}
+
+function bomUmbilical(cfg) {
+  return [{
+    component: "Umbilical",
+    part: "Spring Steel 0.3x3 mm",
+    qty: qtyNumber(cfg.toolheadCount),
+    unit: "by length needed"
+  }];
+}
+
+function bomDockBase(cfg) {
+  const n = cfg.toolheadCount;
+  const rows = [];
+
+  // Heat inserts (range)
+  rows.push({
+    component: "Dock Base",
+    part: "M3 Heat Inserts",
+    qty: qtyRange(4 * n, 7 * n),
+    unit: "pcs"
+  });
+
+  // Anthead + Yavoth require magnets
+  const magnetCount =
+    cfg.toolheads.filter(t => t === "Anthead" || t === "Yavoth").length;
+
+  if (magnetCount > 0) {
+    rows.push({
+      component: "Dock Base",
+      part: "6x3 mm Magnet",
+      qty: qtyNumber(2 * magnetCount),
+      unit: "pcs"
+    });
+  }
+
+  return rows;
+}
+
+function bomDocking(cfg) {
+  const rows = [];
+
+  const count = type =>
+    cfg.toolheads.filter(t => t === type).length;
+
+  const sb = count("StealthBurner") + count("MiniSB");
+  if (sb > 0) {
+    rows.push(
+      { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * sb), unit: "pcs" },
+      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * sb), unit: "pcs" }
+    );
+  }
+
+  const db = count("DragonBurner");
+  const yavoth = count("Yavoth");
+  const dbLike = db + yavoth;
+  if (dbLike > 0) {
+    rows.push(
+      { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * dbLike), unit: "pcs" },
+      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * dbLike), unit: "pcs" }
+    );
+  }
+  if (yavoth > 0) {
+    rows.push({
+      component: "Docking",
+      part: "6x3 mm Magnet",
+      qty: qtyNumber(2 * yavoth),
+      unit: "pcs"
+    });
+  }
+
+  const bb = count("Blackbird");
+  if (bb > 0) {
+    rows.push(
+      { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * bb), unit: "pcs" },
+      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * bb), unit: "pcs" }
+    );
+  }
+
+  const xol = count("XOL");
+  if (xol > 0) {
+    rows.push(
+      { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * xol), unit: "pcs" },
+      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * xol), unit: "pcs" }
+    );
+  }
+
+  return rows;
+}
+
+function bomShuttle(cfg) {
+  const rows = [];
+
+  if (cfg.shuttleType === "Printed") {
+    rows.push(
+      { component: "Shuttle", part: "Printed Shuttle", qty: qtyNumber(1), unit: "assembly" },
+      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "M3x25–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
+      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
+    );
+  }
+
+  if (cfg.shuttleType === "FysetcCNC") {
+    rows.push(
+      { component: "Shuttle", part: "Fysetc CNC Shuttle", qty: qtyNumber(1), unit: "assembly" },
+      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "M3x25–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
+      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
+    );
+  }
+
+  if (cfg.shuttleType === "LDOCNC") {
+    rows.push(
+      { component: "Shuttle", part: "LDO CNC Shuttle", qty: qtyNumber(1), unit: "assembly" },
+      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "M3x40–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" }
+    );
+  }
+
+  return rows;
+}
+
+function bomTopHat(cfg) {
+  const rows = [];
+
+  if (cfg.topHatType === "Printed") {
+    rows.push(
+      { component: "Top Hat", part: "M3x8 SHCS", qty: qtyNumber(48), unit: "pcs" },
+      { component: "Top Hat", part: "M3x8 BHCS", qty: qtyNumber(24), unit: "pcs" },
+      { component: "Top Hat", part: "M3 Heat Inserts", qty: qtyNumber(56), unit: "pcs" },
+      { component: "Top Hat", part: "M3 T-Nut", qty: qtyNumber(16), unit: "pcs" },
+      { component: "Top Hat", part: "Voron Top Panel (existing)", qty: qtyNumber(1), unit: "pcs" }
+    );
+  }
+
+  if (cfg.topHatType === "Extrusion") {
+    rows.push(
+      { component: "Top Hat", part: "Vertical Extrusions", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Top Hat", part: "Horizontal Extrusions", qty: qtyNumber(8), unit: "pcs" },
+      { component: "Top Hat", part: "M5x16 BHCS", qty: qtyNumber(18), unit: "pcs" },
+      { component: "Top Hat", part: "M5 Shim", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Top Hat", part: "M3x8 SHCS", qty: qtyNumber(59), unit: "pcs" },
+      { component: "Top Hat", part: "M3x12 SHCS", qty: qtyNumber(12), unit: "pcs" },
+      { component: "Top Hat", part: "M3 T-Nut", qty: qtyNumber(82), unit: "pcs" },
+      { component: "Top Hat", part: "625-2RS Bearing", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Top Hat", part: "5mmx1mmx5m Panel Foam Tape", qty: qtyNumber(3), unit: "roll" },
+      { component: "Top Hat", part: "Tophat Side Panels", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Top Hat", part: "Voron Top Panel (existing)", qty: qtyNumber(1), unit: "pcs" }
+    );
+  }
+
+  return rows;
+}
+
+function bomDoorBuffer(cfg) {
+  const rows = [];
+  if (cfg.doorBufferType === "None") return rows;
+
+  const cb = CROSSBAR_LENGTHS[cfg.printerModel] || {};
+
+  if (cfg.doorBufferType === "Standard") {
+    rows.push(
+      { component: "Door Buffer", part: "M3 T-Nut", qty: qtyNumber(22), unit: "pcs" },
+      { component: "Door Buffer", part: "M3x8 SHCS", qty: qtyNumber(20), unit: "pcs" },
+      { component: "Door Buffer", part: "M3x20 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Door Buffer", part: "M3 Heat Inserts", qty: qtyNumber(8), unit: "pcs" },
+      { component: "Door Buffer", part: "Existing Voron Doors With Latches", qty: qtyNumber(1), unit: "pcs" }
+    );
+    if (cb.draftshift != null) {
+      rows.push({
+        component: "Door Buffer / Crossbar",
+        part: `Crossbar extrusion (${cfg.extrusionSize})`,
+        qty: qtyNumber(cb.draftshift),
+        unit: "mm"
+      });
+    }
+  }
+
+  if (cfg.doorBufferType === "LDO") {
+    rows.push(
+      { component: "Door Buffer", part: "M3 Heat Set Insert", qty: qtyNumber(8), unit: "pcs" },
+      { component: "Door Buffer", part: "M3x8 SHCS", qty: qtyNumber(24), unit: "pcs" },
+      { component: "Door Buffer", part: "M3 Hammer Nut", qty: qtyNumber(24), unit: "pcs" },
+      { component: "Door Buffer", part: "M5x16 BHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Door Buffer", part: "Existing Voron Door With LDO Hinges", qty: qtyNumber(1), unit: "pcs" }
+    );
+
+    const len = cb.ldo ?? cb.draftshift;
+    if (len != null) {
+      rows.push({
+        component: "Door Buffer / Crossbar",
+        part: `Crossbar extrusion (${cfg.extrusionSize})`,
+        qty: qtyNumber(len),
+        unit: "mm"
+      });
+    }
+  }
+
+  return rows;
+}
+
+function bomAxisScope(cfg) {
+  if (cfg.includeAxisScope !== "Yes") return [];
+
+  return [
+    { component: "AxisScope", part: "OV9726 Camera Module", qty: qtyNumber(1), unit: "pcs" },
+    { component: "AxisScope", part: "5V 3mm White LED (6000–6500K)", qty: qtyNumber(4), unit: "pcs" },
+    { component: "AxisScope", part: "6x3 mm Magnet", qty: qtyNumber(4), unit: "pcs" }
+  ];
+}
+
+function bomSexball(cfg) {
+  if (cfg.includeSexball !== "Yes") return [];
+
+  return [
+    { component: "Sexball", part: "M4x8 SHCS", qty: qtyNumber(1), unit: "pcs" },
+    { component: "Sexball", part: "5mmx20mm Binding Screw", qty: qtyNumber(1), unit: "pcs" },
+    { component: "Sexball", part: "M2x8 Self Tapping", qty: qtyNumber(4), unit: "pcs" },
+    { component: "Sexball", part: "5x7x8 Sleeve Bearing", qty: qtyNumber(2), unit: "pcs" },
+    { component: "Sexball", part: "Z Endstop PCB", qty: qtyNumber(1), unit: "pcs" }
+  ];
+}
+
+function buildBomData(cfg) {
+  return [
+    ...bomDockFrame(cfg),
+    ...bomDockCore(cfg),
+    ...bomDockWiper(cfg),
+    ...bomDockBlocker(cfg),
+    ...bomDockBase(cfg),
+    ...bomDocking(cfg),
+    ...bomUmbilical(cfg),
+    ...bomShuttle(cfg),
+    ...bomTopHat(cfg),
+    ...bomDoorBuffer(cfg),
+    ...bomAxisScope(cfg),
+    ...bomSexball(cfg)
+  ];
+}
