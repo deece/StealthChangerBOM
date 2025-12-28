@@ -89,7 +89,6 @@ function bomDockWiper(cfg) {
   rows.push(
     { component: "Dock Wiper", part: "M3 Heat Inserts", qty: qtyNumber(4 * n), unit: "pcs" },
     { component: "Dock Wiper", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" },
-    { component: "Dock Wiper", part: "RTV High-Temp Silicone", qty: qtyNumber(n), unit: "unit" },
     { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(n), unit: "pcs" } // wiper-only
   );
 
@@ -121,7 +120,6 @@ function bomDockBlocker(cfg) {
   const n = cfg.toolheadCount;
   const rows = [
     { component: "Dock Blocker", part: "M3 Heat Inserts", qty: qtyNumber(6 * n), unit: "pcs" },
-    { component: "Dock Blocker", part: "RTV Silicone", qty: qtyNumber(n), unit: "unit" }
   ];
 
   if (cfg.blockerType === "SpringSteel") {
@@ -365,6 +363,15 @@ function bomSexball(cfg) {
   ];
 }
 
+function bomRTVSilicone(cfg) {
+  return [{
+    component: "Dock Wiper; Dock Blocker",
+    part: "RTV Silicone (High-Temp)",
+    qty: qtyNumber(1),
+    unit: "tube"
+  }];
+}
+
 function buildBomData(cfg) {
   return [
     ...bomDockFrame(cfg),
@@ -378,6 +385,7 @@ function buildBomData(cfg) {
     ...bomTopHat(cfg),
     ...bomDoorBuffer(cfg),
     ...bomAxisScope(cfg),
-    ...bomSexball(cfg)
+    ...bomSexball(cfg),
+    ...bomRTVSilicone(cfg)
   ];
 }
