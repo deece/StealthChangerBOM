@@ -265,34 +265,115 @@ function bomShuttle(cfg) {
   return rows;
 }
 
+/************************************************************
+ * Top Hat geometry by printer size
+ ************************************************************/
+
+const TOP_HAT_GEOMETRY = {
+  "Voron 350": {
+    vertical: { length: 250, count: 4 },
+    horizontal: { length: 470, count: 8 },
+    panel: { size: "483x223x3 mm", count: 4 },
+    fasteners: {
+      heatInserts: 56,
+      m3x10: 24,
+      m3x8: 56,
+      tnut: 24
+    }
+  },
+  "Voron 300": {
+    vertical: { length: 200, count: 4 },
+    horizontal: { length: 420, count: 8 },
+    panel: { size: "433x173x3 mm", count: 4 },
+    fasteners: {
+      heatInserts: 56,
+      m3x10: 24,
+      m3x8: 56,
+      tnut: 24
+    }
+  },
+  "Voron 250": {
+    vertical: { length: 200, count: 4 },
+    horizontal: { length: 370, count: 8 },
+    panel: { size: "383x173x3 mm", count: 4 },
+    fasteners: {
+      heatInserts: 56,
+      m3x10: 24,
+      m3x8: 48,
+      tnut: 16
+    }
+  },
+  "Micron 180": {
+    vertical: { length: 150, count: 4 },
+    horizontal: { length: 280, count: 8 },
+    panel: { size: "290x130x3 mm", count: 4 },
+    fasteners: {
+      heatInserts: 56,
+      m3x10: 24,
+      m3x8: 48,
+      tnut: 16
+    }
+  }
+};
+
 function bomTopHat(cfg) {
   const rows = [];
+  if (cfg.topHatType !== "Extrusion") return rows;
 
-  if (cfg.topHatType === "Printed") {
-    rows.push(
-      { component: "Top Hat", part: "M3x8 SHCS", qty: qtyNumber(48), unit: "pcs" },
-      { component: "Top Hat", part: "M3x8 BHCS", qty: qtyNumber(24), unit: "pcs" },
-      { component: "Top Hat", part: "M3 Heat Inserts", qty: qtyNumber(56), unit: "pcs" },
-      { component: "Top Hat", part: "M3 T-Nut", qty: qtyNumber(16), unit: "pcs" },
-      { component: "Top Hat", part: "Voron Top Panel (existing)", qty: qtyNumber(1), unit: "pcs" }
-    );
-  }
+  const geo = TOP_HAT_GEOMETRY[cfg.printerModel];
+  if (!geo) return rows;
 
-  if (cfg.topHatType === "Extrusion") {
-    rows.push(
-      { component: "Top Hat", part: "Vertical Extrusions", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Top Hat", part: "Horizontal Extrusions", qty: qtyNumber(8), unit: "pcs" },
-      { component: "Top Hat", part: "M5x16 BHCS", qty: qtyNumber(18), unit: "pcs" },
-      { component: "Top Hat", part: "M5 Shim", qty: qtyNumber(2), unit: "pcs" },
-      { component: "Top Hat", part: "M3x8 SHCS", qty: qtyNumber(59), unit: "pcs" },
-      { component: "Top Hat", part: "M3x12 SHCS", qty: qtyNumber(12), unit: "pcs" },
-      { component: "Top Hat", part: "M3 T-Nut", qty: qtyNumber(82), unit: "pcs" },
-      { component: "Top Hat", part: "625-2RS Bearing", qty: qtyNumber(2), unit: "pcs" },
-      { component: "Top Hat", part: "5mmx1mmx5m Panel Foam Tape", qty: qtyNumber(3), unit: "roll" },
-      { component: "Top Hat", part: "Tophat Side Panels", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Top Hat", part: "Voron Top Panel (existing)", qty: qtyNumber(1), unit: "pcs" }
-    );
-  }
+  // Extrusions
+  rows.push(
+    {
+      component: "Top Hat",
+      part: `2020 Extrusion ${geo.vertical.length} mm`,
+      qty: qtyNumber(geo.vertical.count),
+      unit: "pcs"
+    },
+    {
+      component: "Top Hat",
+      part: `2020 Extrusion ${geo.horizontal.length} mm`,
+      qty: qtyNumber(geo.horizontal.count),
+      unit: "pcs"
+    }
+  );
+
+  // Panels
+  rows.push({
+    component: "Top Hat",
+    part: `Top Hat Panel ${geo.panel.size}`,
+    qty: qtyNumber(geo.panel.count),
+    unit: "pcs"
+  });
+
+  // Supplementary fasteners (size-dependent)
+  rows.push(
+    {
+      component: "Top Hat",
+      part: "M3 Heat Inserts",
+      qty: qtyNumber(geo.fasteners.heatInserts),
+      unit: "pcs"
+    },
+    {
+      component: "Top Hat",
+      part: "M3x10 SHCS",
+      qty: qtyNumber(geo.fasteners.m3x10),
+      unit: "pcs"
+    },
+    {
+      component: "Top Hat",
+      part: "M3x8 SHCS",
+      qty: qtyNumber(geo.fasteners.m3x8),
+      unit: "pcs"
+    },
+    {
+      component: "Top Hat",
+      part: "M3 T-Nut Hammerhead",
+      qty: qtyNumber(geo.fasteners.tnut),
+      unit: "pcs"
+    }
+  );
 
   return rows;
 }
