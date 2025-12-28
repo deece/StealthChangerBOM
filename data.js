@@ -189,7 +189,7 @@ function bomDocking(cfg) {
   if (sb > 0) {
     rows.push(
       { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * sb), unit: "pcs" },
-      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * sb), unit: "pcs" }
+      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * sb), unit: "pcs", magnetic: true }
     );
   }
 
@@ -199,7 +199,7 @@ function bomDocking(cfg) {
   if (dbLike > 0) {
     rows.push(
       { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * dbLike), unit: "pcs" },
-      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * dbLike), unit: "pcs" }
+      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * dbLike), unit: "pcs", magnetic: true }
     );
   }
   if (yavoth > 0) {
@@ -215,7 +215,7 @@ function bomDocking(cfg) {
   if (bb > 0) {
     rows.push(
       { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * bb), unit: "pcs" },
-      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * bb), unit: "pcs" }
+      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * bb), unit: "pcs", magnetic: true }
     );
   }
 
@@ -223,7 +223,7 @@ function bomDocking(cfg) {
   if (xol > 0) {
     rows.push(
       { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * xol), unit: "pcs" },
-      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * xol), unit: "pcs" }
+      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * xol), unit: "pcs", magnetic: true }
     );
   }
 
