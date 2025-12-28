@@ -237,7 +237,7 @@ function bomShuttle(cfg) {
     rows.push(
       { component: "Shuttle", part: "Printed Shuttle", qty: qtyNumber(1), unit: "assembly" },
       { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "M3x25–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
       { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
     );
@@ -247,7 +247,7 @@ function bomShuttle(cfg) {
     rows.push(
       { component: "Shuttle", part: "Fysetc CNC Shuttle", qty: qtyNumber(1), unit: "assembly" },
       { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "M3x25–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
       { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
     );
