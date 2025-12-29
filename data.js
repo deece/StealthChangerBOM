@@ -43,40 +43,48 @@ function bomDockFrame(cfg) {
   ];
 }
 
-function bomDockCore(cfg) {
+function bomDock(cfg) {
   const n = cfg.toolheadCount;
   const rows = [];
 
   rows.push({
-    component: "Dock Core",
+    component: "Dock",
     part: "M3 Heat Inserts",
     qty: qtyRange(4 * n, 7 * n),
     unit: "pcs"
   });
 
+  rows.push({
+    component: "Dock",
+    part: " Ø4x12mm ss dowel pin with rounded end",
+    qty: qtyNumber(4 * n),
+    unit: "pcs"
+  });
+
+
   if (cfg.dockWidth === "Standard") {
     rows.push({
-      component: "Dock Core",
+      component: "Dock",
       part: "M3x20 SHCS",
       qty: qtyNumber(6 * n),
       unit: "pcs"
     });
   } else {
     rows.push(
-      { component: "Dock Core", part: "M3x20 SHCS", qty: qtyNumber(2 * n), unit: "pcs" },
-      { component: "Dock Core", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" }
+      { component: "Dock", part: "M3x20 SHCS", qty: qtyNumber(2 * n), unit: "pcs" },
+      { component: "Dock", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" }
     );
   }
 
   rows.push({
-    component: "Dock Core",
+    component: "Dock",
     part: cfg.dockHeight === "Stubby" ? "M3x40 SHCS" : "M3x50 SHCS",
     qty: qtyNumber(2 * n),
     unit: "pcs"
   });
 
   rows.push({
-    component: "Dock Core",
+    component: "Dock",
     part: "M3x10 SHCS",
     qty: qtyNumber(2 * n),
     unit: "pcs"
@@ -130,78 +138,176 @@ function bomUmbilical(cfg) {
 }
 
 function bomDockBase(cfg) {
+  const rows = [];
   const n = cfg.toolheadCount;
-  const rows = [];
-
-  // Heat inserts (range)
-  rows.push({
-    component: "Dock Base",
-    part: "M3 Heat Inserts",
-    qty: qtyRange(4 * n, 7 * n),
-    unit: "pcs"
-  });
-
-  // Anthead + Yavoth require magnets
-  const magnetCount =
-    cfg.toolheads.filter(t => t === "Anthead" || t === "Yavoth").length;
-
-  if (magnetCount > 0) {
-    rows.push({
-      component: "Dock Base",
-      part: "6x3 mm Magnet",
-      qty: qtyNumber(2 * magnetCount),
-      unit: "pcs"
-    });
-  }
-
-  return rows;
-}
-
-function bomDocking(cfg) {
-  const rows = [];
 
   const count = type =>
     cfg.toolheads.filter(t => t === type).length;
 
-  const sb = count("StealthBurner") + count("MiniSB");
-  if (sb > 0) {
-    rows.push(
-      { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * sb), unit: "pcs" },
-      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * sb), unit: "pcs", magnetic: true }
-    );
-  }
+  // ==================================================
+  // Dock Base — COMMON TO ALL BASE PLATES
+  // ==================================================
 
-  const db = count("DragonBurner");
-  const yavoth = count("Yavoth");
-  const dbLike = db + yavoth;
+  rows.push(
+    {
+      component: "Dock Base",
+      part: "M3 Heat Inserts",
+      qty: qtyNumber(4 * n),
+      unit: "pcs"
+    },
+    {
+      component: "Dock Base",
+      part: "Ø4x12 mm Steel Dowel Pin (rounded end)",
+      qty: qtyNumber(3 * n),
+      unit: "pcs"
+    },
+    {
+      component: "Dock Base",
+      part: "6x3 mm Magnet (N52 recommended)",
+      qty: qtyNumber(1 * n),
+      unit: "pcs"
+    },
+    {
+      component: "Dock Base",
+      part: "M3x6 or M3x8 FHCS",
+      qty: qtyNumber(2 * n),
+      unit: "pcs",
+      magnetic: true
+    },
+    {
+      component: "Dock Base",
+      part: "OptoTap Sensor PCB",
+      qty: qtyNumber(1 * n),
+      unit: "pcs"
+    },
+    {
+      component: "Dock Base",
+      part: "M3x8 BHCS (optional v1.1)",
+      qty: qtyNumber(1 * n),
+      unit: "pcs"
+    }
+  );
+
+  // ==================================================
+  // TOOLHEAD-SPECIFIC BASE PLATE HARDWARE
+  // ==================================================
+
+  // ---- DragonBurner / RapidBurner / Yavoth ----
+  const dbLike =
+    count("DragonBurner") +
+    count("RapidBurner") +
+    count("Yavoth");
+
   if (dbLike > 0) {
     rows.push(
-      { component: "Docking", part: "5x2 mm Magnet", qty: qtyNumber(2 * dbLike), unit: "pcs" },
-      { component: "Docking", part: "M3x16 BHCS", qty: qtyNumber(2 * dbLike), unit: "pcs", magnetic: true }
+      {
+        component: "Dock Base Plate",
+        part: "M3x12 BHCS (optional spacer retention)",
+        qty: qtyNumber(1 * dbLike),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x35 SHCS",
+        qty: qtyNumber(2 * dbLike),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3 Heat Inserts",
+        qty: qtyNumber(2 * dbLike),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x8 BHCS (optional v1.1)",
+        qty: qtyNumber(2 * dbLike),
+        unit: "pcs"
+      }
     );
   }
-  if (yavoth > 0) {
-    rows.push({
-      component: "Docking",
-      part: "6x3 mm Magnet",
-      qty: qtyNumber(2 * yavoth),
-      unit: "pcs"
-    });
-  }
 
+  // ---- Archetype Blackbird ----
   const bb = count("Blackbird");
   if (bb > 0) {
     rows.push(
-      { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * bb), unit: "pcs" },
-      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * bb), unit: "pcs", magnetic: true }
+      {
+        component: "Dock Base Plate",
+        part: "M3x12 BHCS (Sherpa mount retention)",
+        qty: qtyNumber(1 * bb),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3 Heat Inserts",
+        qty: qtyNumber(2 * bb),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x8 BHCS (optional v1.1)",
+        qty: qtyNumber(2 * bb),
+        unit: "pcs"
+      }
     );
   }
 
+  // ---- XOL ----
   const xol = count("XOL");
   if (xol > 0) {
     rows.push(
-      { component: "Docking", part: "5x2 mm Magnet (or 6x3 mm)", qty: qtyNumber(2 * xol), unit: "pcs" },
-      { component: "Docking", part: "M3x12 SHCS", qty: qtyNumber(2 * xol), unit: "pcs", magnetic: true }
+      {
+        component: "Dock Base Plate",
+        part: "M3x6 BHCS (lower backplate mounting)",
+        qty: qtyNumber(2 * xol),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x20 BHCS (upper backplate mounting)",
+        qty: qtyNumber(2 * xol),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x8 BHCS (extruder mount to backplate)",
+        qty: qtyNumber(2 * xol),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x6 FHCS (preload screws)",
+        qty: qtyNumber(2 * xol),
+        unit: "pcs",
+        magnetic: true
+      }
+    );
+  }
+
+  // ---- A4T ----
+  const a4t = count("A4T");
+  if (a4t > 0) {
+    rows.push(
+      {
+        component: "Dock Base Plate",
+        part: "M3x45 SHCS (lower backplate mounting)",
+        qty: qtyNumber(2 * a4t),
+        unit: "pcs",
+        magnetic: true
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x12 BHCS / SHCS (upper backplate mounting)",
+        qty: qtyNumber(2 * a4t),
+        unit: "pcs"
+      },
+      {
+        component: "Dock Base Plate",
+        part: "M3x6 FHCS (preload screws)",
+        qty: qtyNumber(2 * a4t),
+        unit: "pcs",
+        magnetic: true
+      }
     );
   }
 
@@ -217,7 +323,12 @@ function bomShuttle(cfg) {
       { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
       { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
-      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
+      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "6x3 N52 Magnets", qty: qtyNumber(3), unit: "pcs" },
+      { component: "Shuttle Tap Sensor", part: "M3x6 BHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "M3x6 BHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "4mm ID 6mm OD 6mm tall Brass Bushing", qty: qtyNumber(3), unit: "pcs" },
+
     );
   }
 
@@ -437,11 +548,10 @@ function bomRTVSilicone(cfg) {
 function buildBomData(cfg) {
   return [
     ...bomDockFrame(cfg),
-    ...bomDockCore(cfg),
+    ...bomDock(cfg),
     ...bomDockWiper(cfg),
     ...bomDockBlocker(cfg),
     ...bomDockBase(cfg),
-    ...bomDocking(cfg),
     ...bomUmbilical(cfg),
     ...bomShuttle(cfg),
     ...bomTopHat(cfg),
