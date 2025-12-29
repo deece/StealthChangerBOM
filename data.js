@@ -38,7 +38,7 @@ function qtyRange(min, max) {
 function bomDockFrame(cfg) {
   const n = cfg.toolheadCount;
   return [
-    { component: "Dock Frame", part: "M3x16 SHCS", qty: qtyNumber(4 * n), unit: "pcs" },
+    { component: "Dock Frame", part: "SHCS M3x16", qty: qtyNumber(4 * n), unit: "pcs" },
     { component: "Dock Frame", part: "M3 Heat Inserts", qty: qtyNumber(6 * n), unit: "pcs" }
   ];
 }
@@ -65,27 +65,27 @@ function bomDock(cfg) {
   if (cfg.dockWidth === "Standard") {
     rows.push({
       component: "Dock",
-      part: "M3x20 SHCS",
+      part: "SHCSM3x20",
       qty: qtyNumber(6 * n),
       unit: "pcs"
     });
   } else {
     rows.push(
-      { component: "Dock", part: "M3x20 SHCS", qty: qtyNumber(2 * n), unit: "pcs" },
-      { component: "Dock", part: "M3x30 SHCS", qty: qtyNumber(4 * n), unit: "pcs" }
+      { component: "Dock", part: "SHCS M3x20", qty: qtyNumber(2 * n), unit: "pcs" },
+      { component: "Dock", part: "SHCS M3x30", qty: qtyNumber(4 * n), unit: "pcs" }
     );
   }
 
   rows.push({
     component: "Dock",
-    part: cfg.dockHeight === "Stubby" ? "M3x40 SHCS" : "M3x50 SHCS",
+    part: cfg.dockHeight === "Stubby" ? "SHCS M3x40" : "SHCSM3x50",
     qty: qtyNumber(2 * n),
     unit: "pcs"
   });
 
   rows.push({
     component: "Dock",
-    part: "M3x10 SHCS",
+    part: "SHCS M3x10",
     qty: qtyNumber(2 * n),
     unit: "pcs"
   });
@@ -98,7 +98,7 @@ function bomDockWiper(cfg) {
   const rows = [];
 
   rows.push(
-      { component: "Dock Wiper", part: "M3x8 BHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Wiper", part: "BHCS M3x8", qty: qtyNumber(n), unit: "pcs" },
       { component: "Dock Wiper", part: "PTFE Tube (wiper)", qty: qtyNumber(15 * n), unit: "mm" }
   );
 
@@ -120,7 +120,7 @@ function bomDockBlocker(cfg) {
     });
   } else {
     rows.push(
-      { component: "Dock Blocker", part: "M3x16 SHCS", qty: qtyNumber(n), unit: "pcs" },
+      { component: "Dock Blocker", part: "SHCS M3x16", qty: qtyNumber(n), unit: "pcs" },
       { component: "Dock Blocker", part: "Pen Spring", qty: qtyNumber(n), unit: "pcs" }
     );
   }
@@ -169,7 +169,7 @@ function bomDockBase(cfg) {
     },
     {
       component: "Dock Base",
-      part: "M3x6 FHCS",
+      part: "FHCSM3x6",
       qty: qtyNumber(2 * n),
       unit: "pcs",
       magnetic: true
@@ -182,7 +182,7 @@ function bomDockBase(cfg) {
     },
     {
       component: "Dock Base",
-      part: "M3x8 BHCS",
+      part: "BHCS M3x8",
       qty: qtyNumber(1 * n),
       unit: "pcs"
     }
@@ -202,13 +202,13 @@ function bomDockBase(cfg) {
     rows.push(
       {
         component: "Dock Base",
-        part: "M3x12 BHCS",
+        part: "BHCS M3x12",
         qty: qtyNumber(1 * dbLike),
         unit: "pcs"
       },
       {
         component: "Dock Base",
-        part: "M3x35 SHCS",
+        part: "SHCS M3x35",
         qty: qtyNumber(2 * dbLike),
         unit: "pcs"
       },
@@ -220,7 +220,7 @@ function bomDockBase(cfg) {
       },
       {
         component: "Dock Base",
-        part: "M3x8 BHCS",
+        part: "BHCS M3x8",
         qty: qtyNumber(2 * dbLike),
         unit: "pcs"
       }
@@ -233,7 +233,7 @@ function bomDockBase(cfg) {
     rows.push(
       {
         component: "Dock Base",
-        part: "M3x12 BHCS",
+        part: "BHCS M3x12",
         qty: qtyNumber(1 * bb),
         unit: "pcs"
       },
@@ -245,7 +245,7 @@ function bomDockBase(cfg) {
       },
       {
         component: "Dock Base",
-        part: "M3x8 BHCS",
+        part: "BHCSM3x8",
         qty: qtyNumber(2 * bb),
         unit: "pcs"
       }
@@ -258,25 +258,25 @@ function bomDockBase(cfg) {
     rows.push(
       {
         component: "Dock Base",
-        part: "M3x6 BHCS",
+        part: "BHCS M3x6",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
         component: "Dock Base",
-        part: "M3x20 BHCS",
+        part: "BHCS M3x20",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
         component: "Dock Base",
-        part: "M3x8 BHCS",
+        part: "BHCS M3x8",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
         component: "Dock Base",
-        part: "M3x6 FHCS",
+        part: "FHCS M3x6",
         qty: qtyNumber(2 * xol),
         unit: "pcs",
         magnetic: true
@@ -290,20 +290,20 @@ function bomDockBase(cfg) {
     rows.push(
       {
         component: "Dock Base",
-        part: "M3x45 SHCS",
+        part: "SHCS M3x45",
         qty: qtyNumber(2 * a4t),
         unit: "pcs",
         magnetic: true
       },
       {
         component: "Dock Base",
-        part: "M3x12 BHCS",
+        part: "BHCS M3x12",
         qty: qtyNumber(2 * a4t),
         unit: "pcs"
       },
       {
         component: "Dock Base",
-        part: "M3x6 FHCS",
+        part: "FHCS M3x6",
         qty: qtyNumber(2 * a4t),
         unit: "pcs",
         magnetic: true
@@ -320,13 +320,13 @@ function bomShuttle(cfg) {
   if (cfg.shuttleType === "Printed") {
     rows.push(
       { component: "Shuttle", part: "Printed Shuttle", qty: qtyNumber(1), unit: "assembly" },
-      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x10", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x30", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
-      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "BHCS M3x8", qty: qtyNumber(4), unit: "pcs" },
       { component: "Shuttle", part: "6x3 mm N52 Magnet", qty: qtyNumber(3), unit: "pcs" },
-      { component: "Shuttle Tap Sensor", part: "M3x6 BHCS", qty: qtyNumber(2), unit: "pcs" },
-      { component: "Shuttle", part: "M3x6 BHCS", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle Tap Sensor", part: "BHCS M3x6", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "BHCS M3x6", qty: qtyNumber(4), unit: "pcs" },
       { component: "Shuttle", part: "4mm ID 6mm OD 6mm tall Brass Bushing", qty: qtyNumber(3), unit: "pcs" },
 
     );
@@ -335,18 +335,18 @@ function bomShuttle(cfg) {
   if (cfg.shuttleType === "FysetcCNC") {
     rows.push(
       { component: "Shuttle", part: "Fysetc CNC Shuttle", qty: qtyNumber(1), unit: "assembly" },
-      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x10", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x30", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
-      { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" }
+      { component: "Shuttle", part: "BHCS M3x8", qty: qtyNumber(4), unit: "pcs" }
     );
   }
 
   if (cfg.shuttleType === "LDOCNC") {
     rows.push(
       { component: "Shuttle", part: "LDO CNC Shuttle", qty: qtyNumber(1), unit: "assembly" },
-      { component: "Shuttle", part: "M3x10 SHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "M3x40–50 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x10", qty: qtyNumber(4), unit: "pcs" },
+      { component: "Shuttle", part: "SHCS M3x50", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" }
     );
   }
@@ -446,13 +446,13 @@ function bomTopHat(cfg) {
     },
     {
       component: "Top Hat",
-      part: "M3x10 SHCS",
+      part: "SHCS M3x10",
       qty: qtyNumber(geo.fasteners.m3x10),
       unit: "pcs"
     },
     {
       component: "Top Hat",
-      part: "M3x8 SHCS",
+      part: "SHCS M3x8",
       qty: qtyNumber(geo.fasteners.m3x8),
       unit: "pcs"
     },
@@ -476,8 +476,8 @@ function bomDoorBuffer(cfg) {
   if (cfg.doorBufferType === "Standard") {
     rows.push(
       { component: "Door Buffer", part: "M3 T-Nut", qty: qtyNumber(22), unit: "pcs" },
-      { component: "Door Buffer", part: "M3x8 SHCS", qty: qtyNumber(20), unit: "pcs" },
-      { component: "Door Buffer", part: "M3x20 SHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Door Buffer", part: "SHCS M3x8", qty: qtyNumber(20), unit: "pcs" },
+      { component: "Door Buffer", part: "SHCS M3x20", qty: qtyNumber(2), unit: "pcs" },
       { component: "Door Buffer", part: "M3 Heat Inserts", qty: qtyNumber(8), unit: "pcs" },
       { component: "Door Buffer", part: "Existing Voron Doors With Latches", qty: qtyNumber(1), unit: "pcs" }
     );
@@ -494,9 +494,9 @@ function bomDoorBuffer(cfg) {
   if (cfg.doorBufferType === "LDO") {
     rows.push(
       { component: "Door Buffer", part: "M3 Heat Set Insert", qty: qtyNumber(8), unit: "pcs" },
-      { component: "Door Buffer", part: "M3x8 SHCS", qty: qtyNumber(24), unit: "pcs" },
+      { component: "Door Buffer", part: "SHCS M3x8", qty: qtyNumber(24), unit: "pcs" },
       { component: "Door Buffer", part: "M3 Hammer Nut", qty: qtyNumber(24), unit: "pcs" },
-      { component: "Door Buffer", part: "M5x16 BHCS", qty: qtyNumber(2), unit: "pcs" },
+      { component: "Door Buffer", part: "BHCS M5x16", qty: qtyNumber(2), unit: "pcs" },
       { component: "Door Buffer", part: "Existing Voron Door With LDO Hinges", qty: qtyNumber(1), unit: "pcs" }
     );
 
@@ -528,7 +528,7 @@ function bomSexball(cfg) {
   if (cfg.includeSexball !== "Yes") return [];
 
   return [
-    { component: "Sexball", part: "M4x8 SHCS", qty: qtyNumber(1), unit: "pcs" },
+    { component: "Sexball", part: "SHCS M4x8", qty: qtyNumber(1), unit: "pcs" },
     { component: "Sexball", part: "5mmx20mm Binding Screw", qty: qtyNumber(1), unit: "pcs" },
     { component: "Sexball", part: "M2x8 Self Tapping", qty: qtyNumber(4), unit: "pcs" },
     { component: "Sexball", part: "5x7x8 Sleeve Bearing", qty: qtyNumber(2), unit: "pcs" },
