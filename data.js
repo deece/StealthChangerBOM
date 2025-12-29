@@ -56,7 +56,7 @@ function bomDock(cfg) {
 
   rows.push({
     component: "Dock",
-    part: " Ø4x12mm ss dowel pin with rounded end",
+    part: "Ø4x12mm ss dowel pin with rounded end",
     qty: qtyNumber(4 * n),
     unit: "pcs"
   });
@@ -157,19 +157,19 @@ function bomDockBase(cfg) {
     },
     {
       component: "Dock Base",
-      part: "Ø4x12 mm Steel Dowel Pin (rounded end)",
+      part: "Ø4x12mm ss dowel pin with rounded end",
       qty: qtyNumber(3 * n),
       unit: "pcs"
     },
     {
       component: "Dock Base",
-      part: "6x3 mm Magnet (N52 recommended)",
+      part: "6x3 mm N52 Magnet",
       qty: qtyNumber(1 * n),
       unit: "pcs"
     },
     {
       component: "Dock Base",
-      part: "M3x6 or M3x8 FHCS",
+      part: "M3x6 FHCS",
       qty: qtyNumber(2 * n),
       unit: "pcs",
       magnetic: true
@@ -182,7 +182,7 @@ function bomDockBase(cfg) {
     },
     {
       component: "Dock Base",
-      part: "M3x8 BHCS (optional v1.1)",
+      part: "M3x8 BHCS",
       qty: qtyNumber(1 * n),
       unit: "pcs"
     }
@@ -201,26 +201,26 @@ function bomDockBase(cfg) {
   if (dbLike > 0) {
     rows.push(
       {
-        component: "Dock Base Plate",
-        part: "M3x12 BHCS (optional spacer retention)",
+        component: "Dock Base",
+        part: "M3x12 BHCS",
         qty: qtyNumber(1 * dbLike),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
+        component: "Dock Base",
         part: "M3x35 SHCS",
         qty: qtyNumber(2 * dbLike),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
+        component: "Dock Base",
         part: "M3 Heat Inserts",
         qty: qtyNumber(2 * dbLike),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x8 BHCS (optional v1.1)",
+        component: "Dock Base",
+        part: "M3x8 BHCS",
         qty: qtyNumber(2 * dbLike),
         unit: "pcs"
       }
@@ -232,20 +232,20 @@ function bomDockBase(cfg) {
   if (bb > 0) {
     rows.push(
       {
-        component: "Dock Base Plate",
-        part: "M3x12 BHCS (Sherpa mount retention)",
+        component: "Dock Base",
+        part: "M3x12 BHCS",
         qty: qtyNumber(1 * bb),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
+        component: "Dock Base",
         part: "M3 Heat Inserts",
         qty: qtyNumber(2 * bb),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x8 BHCS (optional v1.1)",
+        component: "Dock Base",
+        part: "M3x8 BHCS",
         qty: qtyNumber(2 * bb),
         unit: "pcs"
       }
@@ -257,26 +257,26 @@ function bomDockBase(cfg) {
   if (xol > 0) {
     rows.push(
       {
-        component: "Dock Base Plate",
-        part: "M3x6 BHCS (lower backplate mounting)",
+        component: "Dock Base",
+        part: "M3x6 BHCS",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x20 BHCS (upper backplate mounting)",
+        component: "Dock Base",
+        part: "M3x20 BHCS",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x8 BHCS (extruder mount to backplate)",
+        component: "Dock Base",
+        part: "M3x8 BHCS",
         qty: qtyNumber(2 * xol),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x6 FHCS (preload screws)",
+        component: "Dock Base",
+        part: "M3x6 FHCS",
         qty: qtyNumber(2 * xol),
         unit: "pcs",
         magnetic: true
@@ -289,21 +289,21 @@ function bomDockBase(cfg) {
   if (a4t > 0) {
     rows.push(
       {
-        component: "Dock Base Plate",
-        part: "M3x45 SHCS (lower backplate mounting)",
+        component: "Dock Base",
+        part: "M3x45 SHCS",
         qty: qtyNumber(2 * a4t),
         unit: "pcs",
         magnetic: true
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x12 BHCS / SHCS (upper backplate mounting)",
+        component: "Dock Base",
+        part: "M3x12 BHCS",
         qty: qtyNumber(2 * a4t),
         unit: "pcs"
       },
       {
-        component: "Dock Base Plate",
-        part: "M3x6 FHCS (preload screws)",
+        component: "Dock Base",
+        part: "M3x6 FHCS",
         qty: qtyNumber(2 * a4t),
         unit: "pcs",
         magnetic: true
@@ -324,7 +324,7 @@ function bomShuttle(cfg) {
       { component: "Shuttle", part: "M3x30 SHCS", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3 Heat Inserts", qty: qtyNumber(6), unit: "pcs" },
       { component: "Shuttle", part: "M3x8 BHCS", qty: qtyNumber(4), unit: "pcs" },
-      { component: "Shuttle", part: "6x3 N52 Magnets", qty: qtyNumber(3), unit: "pcs" },
+      { component: "Shuttle", part: "6x3 mm N52 Magnet", qty: qtyNumber(3), unit: "pcs" },
       { component: "Shuttle Tap Sensor", part: "M3x6 BHCS", qty: qtyNumber(2), unit: "pcs" },
       { component: "Shuttle", part: "M3x6 BHCS", qty: qtyNumber(4), unit: "pcs" },
       { component: "Shuttle", part: "4mm ID 6mm OD 6mm tall Brass Bushing", qty: qtyNumber(3), unit: "pcs" },
@@ -520,7 +520,7 @@ function bomAxisScope(cfg) {
   return [
     { component: "AxisScope", part: "OV9726 Camera Module", qty: qtyNumber(1), unit: "pcs" },
     { component: "AxisScope", part: "5V 3mm White LED (6000–6500K)", qty: qtyNumber(4), unit: "pcs" },
-    { component: "AxisScope", part: "6x3 mm Magnet", qty: qtyNumber(4), unit: "pcs" }
+    { component: "AxisScope", part: "6x3 mm N52 Magnet", qty: qtyNumber(4), unit: "pcs" }
   ];
 }
 
