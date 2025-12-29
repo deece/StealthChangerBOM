@@ -54,14 +54,6 @@ function bomDock(cfg) {
     unit: "pcs"
   });
 
-  rows.push({
-    component: "Dock",
-    part: "Ø4x12mm ss dowel pin with rounded end",
-    qty: qtyNumber(4 * n),
-    unit: "pcs"
-  });
-
-
   if (cfg.dockWidth === "Standard") {
     rows.push({
       component: "Dock",
