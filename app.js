@@ -22,38 +22,6 @@ function escapeHtml(s) {
 }
 
 /************************************************************
- * Quantity helpers (UI-side)
- ************************************************************/
-
-function qtyToString(q) {
-  if (!q) return "";
-  if (q.kind === "number") return String(q.n);
-  if (q.kind === "range") return `${q.min}–${q.max}`;
-  if (q.kind === "text") return q.text;
-  return String(q);
-}
-
-function qtyAdd(a, b) {
-  if (a.kind === "number" && b.kind === "number") {
-    return { kind: "number", n: a.n + b.n };
-  }
-  if (a.kind === "range" && b.kind === "range") {
-    return { kind: "range", min: a.min + b.min, max: a.max + b.max };
-  }
-  if (a.kind === "range" && b.kind === "number") {
-    return { kind: "range", min: a.min + b.n, max: a.max + b.n };
-  }
-  if (a.kind === "number" && b.kind === "range") {
-    return { kind: "range", min: a.n + b.min, max: a.n + b.max };
-  }
-
-  const ta = qtyToString(a);
-  const tb = qtyToString(b);
-  if (ta === tb) return { kind: "text", text: ta };
-  return { kind: "text", text: `${ta} + ${tb}` };
-}
-
-/************************************************************
  * Toolhead picker UI
  ************************************************************/
 
@@ -215,7 +183,7 @@ function render(rowsUnmerged) {
         part: r.part,
         magnetic: !!r.magnetic,
         component: r.component,
-        qty: qtyToString(r.qty),
+        qty: r.qty,
         unit: r.unit || ""
       }));
   } else {
@@ -233,7 +201,7 @@ function render(rowsUnmerged) {
         });
       } else {
         const cur = map.get(key);
-        cur.qty = qtyAdd(cur.qty, r.qty);
+        cur.qty = cur.qty + r.qty;
         cur.components.add(r.component);
         cur.magnetic = cur.magnetic || !!r.magnetic;
       }
@@ -248,7 +216,7 @@ function render(rowsUnmerged) {
         part: r.part,
         magnetic: r.magnetic,
         component: Array.from(r.components).sort().join("; "),
-        qty: qtyToString(r.qty),
+        qty: r.qty,
         unit: r.unit
       }));
   }
@@ -277,7 +245,7 @@ function render(rowsUnmerged) {
         }
       </td>
       <td class="muted">${escapeHtml(r.component)}</td>
-      <td>${escapeHtml(r.qty)}</td>
+      <td>${r.qty}</td>
       <td class="muted">${escapeHtml(r.unit)}</td>
     `;
     tbody.appendChild(tr);
