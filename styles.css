@@ -131,3 +131,13 @@ summary .muted.small {
   text-align: left;
 }
 
+/* ---------- Ordered items ---------- */
+
+#bomTable tbody tr:has(input[type="checkbox"]:checked) {
+  opacity: 0.55;
+}
+
+#bomTable input[type="checkbox"] {
+  transform: scale(1.1);
+  cursor: pointer;
+}

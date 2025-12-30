@@ -161,6 +161,32 @@ function computeWarnings(cfg) {
 }
 
 /************************************************************
+ * Ordered checkbox persistence
+ ************************************************************/
+
+const ORDERED_STORAGE_KEY = "sc_bom_ordered_v1";
+
+function loadOrdered() {
+  try {
+    const raw = localStorage.getItem(ORDERED_STORAGE_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === "object") return obj;
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function saveOrdered(obj) {
+  try {
+    localStorage.setItem(ORDERED_STORAGE_KEY, JSON.stringify(obj || {}));
+  } catch {
+    // ignore (private mode / storage denied)
+  }
+}
+
+/************************************************************
  * Sorting / rendering
  ************************************************************/
 
@@ -174,6 +200,7 @@ function render(rowsUnmerged) {
   const tbody = el("bomTable").querySelector("tbody");
   tbody.innerHTML = "";
 
+  const ordered = loadOrdered();
   let rendered = [];
 
   if (sortMode === "component") {
@@ -226,9 +253,21 @@ function render(rowsUnmerged) {
       }));
   }
 
+  // --------------------------------------------------
+  // RENDER ROWS
+  // --------------------------------------------------
+
   for (const r of rendered) {
+    const isOrdered = !!ordered[r.part];
+
     const tr = document.createElement("tr");
     tr.innerHTML = `
+      <td style="text-align:center;">
+        <input type="checkbox"
+               data-part="${escapeHtml(r.part)}"
+               ${isOrdered ? "checked" : ""}>
+      </td>
+
       <td><strong>${escapeHtml(r.part)}</strong></td>
       <td style="text-align:center;">
         ${
@@ -243,6 +282,25 @@ function render(rowsUnmerged) {
     `;
     tbody.appendChild(tr);
   }
+
+  // --------------------------------------------------
+  // CHECKBOX EVENT HANDLING (delegated per render)
+  // --------------------------------------------------
+
+  tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", e => {
+      const part = e.target.dataset.part;
+      const ordered = loadOrdered();
+
+      if (e.target.checked) {
+        ordered[part] = true;
+      } else {
+        delete ordered[part];
+      }
+
+      saveOrdered(ordered);
+    });
+  });
 
   lastRenderedRows = rendered;
   el("sortSummary").textContent =
