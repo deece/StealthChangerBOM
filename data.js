@@ -130,7 +130,7 @@ const PARTS = {
   TOP_HAT_PANEL_433x173: new Part({ name: "Top Hat Panel 433x173x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_383x173: new Part({ name: "Top Hat Panel 383x173x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_290x130: new Part({ name: "Top Hat Panel 290x130x3 mm", unit: "pcs", category: "Structural" }),
-  VORON_TOP_PANEL_EXISTING: new Part({ name: "Voron Top Panel (From existing printer)", unit: "pcs", category: "Assemblies" }),
+  VORON_TOP_PANEL_EXISTING: new Part({ name: "Existing Voron Top Panel", unit: "pcs", category: "Assemblies" }),
   OPTOTAP_SENSOR_PCB: new Part({ name: "OptoTap Sensor PCB", unit: "pcs", category: "Electronics" }),
   OV9726_CAMERA: new Part({ name: "OV9726 Camera Module", unit: "pcs", category: "Electronics" }),
   WHITE_LED_5V_3MM: new Part({ name: "5V 3 mm White LED (6000–6500K)", unit: "pcs", category: "Electronics" }),
