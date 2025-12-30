@@ -316,46 +316,208 @@ function exportCsv() {
 }
 
 /************************************************************
+ * URL Handling
+ ************************************************************/
+
+const URL_PARAMS = [
+  "printerModel",
+  "extrusionSize",
+  "toolheadCount",
+  "dockWidth",
+  "dockHeight",
+  "frameType",
+  "blockerType",
+  "wiperType",
+  "ptfeAddon",
+  "shuttleType",
+  "topHatType",
+  "doorBufferType",
+  "includeAxisScope",
+  "includeSexball"
+];
+
+function updateUrlFromConfig(cfg, { push = true } = {}) {
+  const params = new URLSearchParams();
+
+  for (const key of URL_PARAMS) {
+    if (cfg[key] != null) {
+      params.set(key, cfg[key]);
+    }
+  }
+
+  if (cfg.toolheads?.length) {
+    params.set("toolheads", cfg.toolheads.join(","));
+  }
+
+  const url = new URL(window.location.href);
+  url.search = params.toString();
+
+  if (push) {
+    history.pushState(null, "", url.href);
+  } else {
+    history.replaceState(null, "", url.href);
+  }
+}
+
+function applyConfigFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  if (![...params.keys()].length) return;
+
+  for (const key of URL_PARAMS) {
+    if (params.has(key) && el(key)) {
+      el(key).value = params.get(key);
+    }
+  }
+
+  // Toolhead count must be applied BEFORE pickers
+  if (params.has("toolheadCount")) {
+    el("toolheadCount").value = params.get("toolheadCount");
+  }
+
+  // Toolheads applied after pickers exist
+  const toolheadsParam = params.get("toolheads");
+  const toolheads = toolheadsParam
+    ? toolheadsParam.split(",")
+    : [];
+
+  return toolheads;
+}
+
+async function copyPermalink() {
+  const url = window.location.href;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Permalink copied to clipboard");
+  } catch (err) {
+    // Fallback for older browsers / file:// restrictions
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    alert("Permalink copied to clipboard");
+  }
+}
+
+/************************************************************
  * Init + listeners
  ************************************************************/
 
 function init() {
   let lastToolheads = [];
 
-  function rebuildPickers() {
+  // ---------------------------------------------
+  // 1) Apply URL config FIRST
+  // ---------------------------------------------
+  const urlToolheads = applyConfigFromUrl() || [];
+
+  // ---------------------------------------------
+  // 2) Toolhead picker builder
+  // ---------------------------------------------
+  function rebuildPickers(preferred) {
     const count = clampInt(el("toolheadCount").value, 1, 12, 1);
-    const existing = getToolheadSelections(lastToolheads.length || count);
+    const existing =
+      preferred && preferred.length
+        ? preferred
+        : getToolheadSelections(lastToolheads.length || count);
+
     createToolheadPickers(count, existing);
     lastToolheads = getToolheadSelections(count);
   }
 
-  rebuildPickers();
+  rebuildPickers(urlToolheads);
   recalc();
 
-  el("toolheadCount").addEventListener("input", () => {
-    rebuildPickers();
+  // ---------------------------------------------
+  // 3) Unified change handler
+  // ---------------------------------------------
+  let isApplyingPopState = false;
+
+  function onChange() {
+    if (isApplyingPopState) return;
+
+    const cfg = buildConfigFromUI();
+    updateUrlFromConfig(cfg);
+    recalc();
+  }
+
+  // ---------------------------------------------
+  // 4) Listeners
+  // ---------------------------------------------
+
+  // Handele back/forward navigation
+  window.addEventListener("popstate", () => {
+    // Re-apply config from URL
+    const toolheads = applyConfigFromUrl() || [];
+
+    const cfg = buildConfigFromUI();
+    updateUrlFromConfig(cfg, { push: false });
+
+    // Rebuild toolhead pickers FIRST
+    const count = clampInt(el("toolheadCount").value, 1, 12, 1);
+    createToolheadPickers(count, toolheads);
+
+    // Recompute everything
     recalc();
   });
 
-  const ids = [
-    "printerModel","extrusionSize","dockWidth","dockHeight","frameType",
-    "blockerType","shuttleType","topHatType",
-    "doorBufferType","includeAxisScope","includeSexball"
-  ];
-  for (const id of ids) el(id).addEventListener("change", recalc);
+  // Toolhead count (special: rebuild pickers)
+  el("toolheadCount").addEventListener("input", () => {
+    rebuildPickers();
+    onChange();
+  });
 
-  el("toolheadPickers").addEventListener("change", recalc);
+  // Standard selectors
+  const ids = [
+    "printerModel",
+    "extrusionSize",
+    "dockWidth",
+    "dockHeight",
+    "frameType",
+    "blockerType",
+    "wiperType",
+    "ptfeAddon",
+    "shuttleType",
+    "topHatType",
+    "doorBufferType",
+    "includeAxisScope",
+    "includeSexball"
+  ];
+
+  for (const id of ids) {
+    const node = el(id);
+    if (node) node.addEventListener("change", onChange);
+  }
+
+  // Toolhead selectors
+  el("toolheadPickers").addEventListener("change", onChange);
+
+  // CSV export
   el("exportBtn").addEventListener("click", exportCsv);
 
+  // Permalink
+  el("copyPermalinkBtn").addEventListener("click", copyPermalink);
+
+  // Sorting
   el("thPart").addEventListener("click", () => {
     if (sortMode === "part") sortAsc = !sortAsc;
-    else { sortMode = "part"; sortAsc = true; }
+    else {
+      sortMode = "part";
+      sortAsc = true;
+    }
     render(lastUnmergedRows);
   });
 
   el("thComponent").addEventListener("click", () => {
     if (sortMode === "component") sortAsc = !sortAsc;
-    else { sortMode = "component"; sortAsc = true; }
+    else {
+      sortMode = "component";
+      sortAsc = true;
+    }
     render(lastUnmergedRows);
   });
 }
