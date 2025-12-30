@@ -158,123 +158,181 @@ function saveOrdered(obj) {
  * Sorting / rendering
  ************************************************************/
 
-let sortMode = "part"; // "part" | "component"
-let sortAsc = true;
+const CATEGORY_ORDER = [
+  "Fasteners",
+  "Magnets",
+  "Mechanical",
+  "Structural",
+  "Electronics",
+  "Assemblies",
+  "Consumables",
+  "Unspecified"
+];
 
-let lastUnmergedRows = [];
-let lastRenderedRows = [];
+function categorySort(a, b) {
+  return (
+    CATEGORY_ORDER.indexOf(a) - CATEGORY_ORDER.indexOf(b)
+  );
+}
 
-function render(rowsUnmerged) {
+function renderCategoryHeader(tbody, label) {
+  const tr = document.createElement("tr");
+  tr.className = "category-header";
+  tr.innerHTML = `
+    <td colspan="6"><strong>${escapeHtml(label)}</strong></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function renderComponentHeader(tbody, label) {
+  const tr = document.createElement("tr");
+  tr.className = "component-header";
+  tr.innerHTML = `
+    <td colspan="6"><strong>${escapeHtml(label)}</strong></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function renderRow(tbody, {
+  part,
+  component,
+  qty,
+  unit,
+  magnetic
+}) {
+  const ordered = loadOrdered();
+  const isOrdered = !!ordered[part];
+
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td style="text-align:center;">
+      <input type="checkbox"
+             data-part="${escapeHtml(part)}"
+             ${isOrdered ? "checked" : ""}>
+    </td>
+    <td><strong>${escapeHtml(part)}</strong></td>
+    <td style="text-align:center;">
+      ${
+        magnetic
+          ? `<span title="Must be ferromagnetic steel">✓</span>`
+          : ""
+      }
+    </td>
+    <td class="muted">${escapeHtml(component)}</td>
+    <td>${qty}</td>
+    <td class="muted">${escapeHtml(unit)}</td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function renderByPart(components) {
   const tbody = el("bomTable").querySelector("tbody");
   tbody.innerHTML = "";
 
-  const ordered = loadOrdered();
-  let rendered = [];
+  const parts = getAllParts()
+  .filter(p => p.getQuantity() > 0)
+  .slice()
+  .sort((a, b) =>
+      dir(
+      categorySort(a.category, b.category) ||
+      a.name.localeCompare(b.name)
+      )
+  );
 
-  if (sortMode === "component") {
-    rendered = rowsUnmerged
-      .slice()
-      .sort((a, b) => {
-        const c = a.component.localeCompare(b.component);
-        if (c !== 0) return sortAsc ? c : -c;
-        return a.part.localeCompare(b.part);
-      })
-      .map(r => ({
-        part: r.part,
-        magnetic: !!r.magnetic,
-        component: r.component,
-        qty: r.qty,
-        unit: r.unit || ""
-      }));
-  } else {
-    const map = new Map(); // key = part||unit
 
-    for (const r of rowsUnmerged) {
-      const key = `${r.part}||${r.unit || ""}`;
-      if (!map.has(key)) {
-        map.set(key, {
-          part: r.part,
-          magnetic: !!r.magnetic,
-          unit: r.unit || "",
-          qty: r.qty,
-          components: new Set([r.component])
-        });
-      } else {
-        const cur = map.get(key);
-        cur.qty = cur.qty + r.qty;
-        cur.components.add(r.component);
-        cur.magnetic = cur.magnetic || !!r.magnetic;
-      }
+  let lastCategory = null;
+
+  for (const part of parts) {
+    if (part.category !== lastCategory) {
+      renderCategoryHeader(tbody, part.category);
+      lastCategory = part.category;
     }
 
-    rendered = Array.from(map.values())
-      .sort((a, b) => {
-        const c = a.part.localeCompare(b.part);
-        return sortAsc ? c : -c;
-      })
-      .map(r => ({
-        part: r.part,
-        magnetic: r.magnetic,
-        component: Array.from(r.components).sort().join("; "),
-        qty: r.qty,
-        unit: r.unit
-      }));
+    renderRow(tbody, {
+      part: part.name,
+      magnetic: part.magnetic,
+      component: Array.from(part.referencingComponents)
+        .map(c => c.name)
+        .sort()
+        .join("; "),
+      qty: part.getQuantity(),
+      unit: part.unit
+    });
   }
+}
 
-  // --------------------------------------------------
-  // RENDER ROWS
-  // --------------------------------------------------
+function renderByComponent(components) {
+  const tbody = el("bomTable").querySelector("tbody");
+  tbody.innerHTML = "";
 
-  for (const r of rendered) {
-    const isOrdered = !!ordered[r.part];
+  const sortedComponents = components
+    .slice()
+    .sort((a, b) => dir(a.name.localeCompare(b.name)));
 
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td style="text-align:center;">
-        <input type="checkbox"
-               data-part="${escapeHtml(r.part)}"
-               ${isOrdered ? "checked" : ""}>
-      </td>
+  for (const component of sortedComponents) {
+    renderComponentHeader(tbody, component.name);
 
-      <td><strong>${escapeHtml(r.part)}</strong></td>
-      <td style="text-align:center;">
-        ${
-          r.magnetic
-            ? `<span title="Must be ferromagnetic steel (not aluminium or stainless)">✓</span>`
-            : ""
-        }
-      </td>
-      <td class="muted">${escapeHtml(r.component)}</td>
-      <td>${r.qty}</td>
-      <td class="muted">${escapeHtml(r.unit)}</td>
-    `;
-    tbody.appendChild(tr);
-  }
+    const parts = component.parts
+      .map(p => p.part)
+      .sort((a, b) =>
+        dir(
+          categorySort(a.category, b.category) ||
+          a.name.localeCompare(b.name)
+        )
+      );
 
-  // --------------------------------------------------
-  // CHECKBOX EVENT HANDLING (delegated per render)
-  // --------------------------------------------------
+    let lastCategory = null;
 
-  tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-    cb.addEventListener("change", e => {
-      const part = e.target.dataset.part;
-      const ordered = loadOrdered();
-
-      if (e.target.checked) {
-        ordered[part] = true;
-      } else {
-        delete ordered[part];
+    for (const part of parts) {
+      if (part.category !== lastCategory) {
+        renderCategoryHeader(tbody, part.category);
+        lastCategory = part.category;
       }
 
-      saveOrdered(ordered);
-    });
-  });
+      renderRow(tbody, {
+        part: part.name,
+        magnetic: part.magnetic,
+        component: component.name,
+        qty: component.getQuantityForPart(part),
+        unit: part.unit
+      });
+    }
+  }
+}
 
-  lastRenderedRows = rendered;
+let sortMode = "part"; // "part" | "component"
+let sortAsc = true;
+let lastComponents = [];
+
+function dir(n) {
+  return sortAsc ? n : -n;
+}
+
+
+function render(components) {
+  if (sortMode === "component") {
+    renderByComponent(components);
+  } else {
+    renderByPart(components);
+  }
+
   el("sortSummary").textContent =
-    sortMode === "part"
-      ? `Sorted by Part (${sortAsc ? "A→Z" : "Z→A"}), merged`
-      : `Sorted by Component (${sortAsc ? "A→Z" : "Z→A"}), unmerged`;
+  sortMode === "part"
+    ? `Sorted by Part (${sortAsc ? "A→Z" : "Z→A"}), grouped by Category`
+    : `Sorted by Component (${sortAsc ? "A→Z" : "Z→A"}), grouped by Category`;
+
+  // checkbox persistence
+  el("bomTable")
+    .querySelectorAll('input[type="checkbox"]')
+    .forEach(cb => {
+      cb.addEventListener("change", e => {
+        const part = e.target.dataset.part;
+        const ordered = loadOrdered();
+        if (e.target.checked) ordered[part] = true;
+        else delete ordered[part];
+        saveOrdered(ordered);
+      });
+    });
 }
 
 /************************************************************
@@ -283,6 +341,7 @@ function render(rowsUnmerged) {
 
 function recalc() {
   const cfg = buildConfigFromUI();
+  resetBomState();
 
   el("dockSummary").textContent =
     `${cfg.toolheadCount} docks — Width: ${cfg.dockWidth}, Height: ${cfg.dockHeight}`;
@@ -301,8 +360,8 @@ function recalc() {
     wEl.textContent = "";
   }
 
-  lastUnmergedRows = buildBomData(cfg);
-  render(lastUnmergedRows);
+  lastComponents = buildBomData(cfg);
+  render(lastComponents);
 }
 
 /************************************************************
@@ -535,7 +594,7 @@ function init() {
       sortMode = "part";
       sortAsc = true;
     }
-    render(lastUnmergedRows);
+    render(lastComponents);
   });
 
   el("thComponent").addEventListener("click", () => {
@@ -544,7 +603,7 @@ function init() {
       sortMode = "component";
       sortAsc = true;
     }
-    render(lastUnmergedRows);
+    render(lastComponents);
   });
 }
 

@@ -141,3 +141,27 @@ summary .muted.small {
   transform: scale(1.1);
   cursor: pointer;
 }
+
+/* ---------- BOM grouping headers ---------- */
+
+/* Component heading (top-level group) */
+#bomTable tbody tr.component-header td {
+  background: #0f1319;
+  font-size: 14px;
+  font-weight: 600;
+  padding-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+/* Category heading (sub-group) */
+#bomTable tbody tr.category-header td {
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+  padding-top: 8px;
+  padding-bottom: 4px;
+  padding-left: 28px; /* indent under component */
+  border-bottom: none;
+}
