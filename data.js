@@ -1,6 +1,6 @@
 const TOOLHEAD_TYPES = [
   "DragonBurner",
-  "RapidBurnerBurner",
+  "RapidBurner",
   "StealthBurner",
   "MiniSB",
   "Anthead",
