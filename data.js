@@ -130,16 +130,12 @@ const PARTS = {
   TOP_HAT_PANEL_433x173: new Part({ name: "Top Hat Panel 433x173x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_383x173: new Part({ name: "Top Hat Panel 383x173x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_290x130: new Part({ name: "Top Hat Panel 290x130x3 mm", unit: "pcs", category: "Structural" }),
-  VORON_TOP_PANEL_EXISTING: new Part({ name: "Existing Voron Top Panel", unit: "pcs", category: "Assemblies" }),
   OPTOTAP_SENSOR_PCB: new Part({ name: "OptoTap Sensor PCB", unit: "pcs", category: "Electronics" }),
   OV9726_CAMERA: new Part({ name: "OV9726 Camera Module", unit: "pcs", category: "Electronics" }),
   WHITE_LED_5V_3MM: new Part({ name: "5V 3 mm White LED (6000–6500K)", unit: "pcs", category: "Electronics" }),
   Z_ENDSTOP_PCB: new Part({ name: "Z Endstop PCB", unit: "pcs", category: "Electronics" }),
-  PRINTED_SHUTTLE: new Part({ name: "Printed Shuttle", unit: "assembly", category: "Assemblies" }),
   FYSETC_CNC_SHUTTLE: new Part({ name: "Fysetc CNC Shuttle", unit: "assembly", category: "Assemblies" }),
   LDO_CNC_SHUTTLE: new Part({ name: "LDO CNC Shuttle", unit: "assembly", category: "Assemblies" }),
-  EXISTING_VORON_DOORS_LATCHES: new Part({ name: "Existing Voron Doors With Latches", unit: "pcs", category: "Assemblies" }),
-  EXISTING_VORON_DOOR_LDO: new Part({ name: "Existing Voron Door With LDO Hinges", unit: "pcs", category: "Assemblies" }),
   PTFE_TUBE_WIPER: new Part({ name: "PTFE Tube (wiper)", unit: "mm", category: "Consumables" }),
   RTV_SILICONE: new Part({ name: "RTV Silicone (High-Temp)", unit: "tube", category: "Consumables" }),
   PANEL_FOAM_TAPE_5x1x5M: new Part({ name: "5 mm x 1 mm x 5 m Panel Foam Tape", unit: "pcs", category: "Consumables" })
@@ -266,7 +262,6 @@ function buildPrintedShuttle() {
   const shuttle = new Component("Shuttle", 1);
   const tapSensor = new Component("Shuttle Tap Sensor", 1);
 
-  shuttle.addPart(PARTS.PRINTED_SHUTTLE, 1);
   shuttle.addPart(PARTS.SHCS_M3x10, 4);
   shuttle.addPart(PARTS.SHCS_M3x30, 2);
   shuttle.addPart(PARTS.M3_HEAT_INSERTS, 6);
@@ -317,7 +312,6 @@ function buildPrintedTopHat() {
   component.addPart(PARTS.BHCS_M3x8, 24);
   component.addPart(PARTS.M3_HEAT_INSERTS, 56);
   component.addPart(PARTS.M3_TNUT, 16);
-  component.addPart(PARTS.VORON_TOP_PANEL_EXISTING, 1);
 
   return component;
 }
@@ -383,9 +377,6 @@ function buildExtrusionTopHat(cfg) {
   component.addPart(PARTS.BEARING_625_2RS, 2);
   component.addPart(PARTS.PANEL_FOAM_TAPE_5x1x5M, 3);
 
-  // Panels
-  component.addPart(PARTS.VORON_TOP_PANEL_EXISTING, 1);
-
   return component;
 }
 
@@ -404,7 +395,6 @@ function buildStandardDoorBuffer(cfg) {
   component.addPart(PARTS.SHCS_M3x8, 20);
   component.addPart(PARTS.SHCS_M3x20, 2);
   component.addPart(PARTS.M3_HEAT_INSERTS, 8);
-  component.addPart(PARTS.EXISTING_VORON_DOORS_LATCHES, 1);
 
   if (cb.draftshift != null) component.addPart(getExtrusionPart(cfg.extrusionSize, cb.draftshift), 1);
 
@@ -420,7 +410,6 @@ function buildLDODoorBuffer(cfg) {
   component.addPart(PARTS.SHCS_M3x8, 24);
   component.addPart(PARTS.M3_HAMMER_NUT, 24);
   component.addPart(PARTS.BHCS_M5x16, 2);
-  component.addPart(PARTS.EXISTING_VORON_DOOR_LDO, 1);
 
   if (len != null) component.addPart(getExtrusionPart(cfg.extrusionSize, len), 1);
 
