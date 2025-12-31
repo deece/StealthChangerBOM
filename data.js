@@ -142,7 +142,8 @@ const PARTS = {
   M3_HEATSET_INSERTS: new Part({ name: "M3 Heatset Insert", unit: "pcs", category: "Fasteners" }),
   M3_TNUT_HAMMERHEAD: new Part({ name: "M3 T-Nut Hammerhead", unit: "pcs", category: "Fasteners" }),
   M5_SHIM: new Part({ name: "M5 1mm thick Shim", unit: "pcs", category: "Fasteners" }),
-  BINDING_SCREW_5x20: new Part({ name: "M5 20 mm Binding Screw", unit: "pcs", category: "Fasteners" }),
+  THREADED_DOWEL_5x30: new Part({ name: "M5 30 mm Outside Thread Dowel", unit: "pcs", category: "Fasteners" }),
+  BALL_12MM_M5_THREADS: new Part({ name: "12mm Ball with M5 threads", unit: "pcs", category: "Fasteners" }),
   M2x8_SELF_TAP: new Part({ name: "M2x8 Self Tapping Screw", unit: "pcs", category: "Fasteners" }),
   MAGNET_6x3_N52: new Part({ name: "6x3 mm N52 Magnet", unit: "pcs", category: "Magnets" }),
   BEARING_625_2RS: new Part({ name: "625-2RS Bearing", unit: "pcs", category: "Mechanical" }),
@@ -249,7 +250,7 @@ function initPartsURLsAliexpress() {
 
   PARTS.MAGNET_6x3_N52.addURL(
     "AliExpress",
-    "https://s.click.aliexpress.com/e/_c2Rc4afT",
+    "https://s.click.aliexpress.com/e/_c4TvCsEp",
     "https://ae01.alicdn.com/kf/S35d86abd4b35419cbe5b1e61ae5d2166T.jpg_350x350.jpg"
   );
 
@@ -277,10 +278,16 @@ function initPartsURLsAliexpress() {
     "https://ae01.alicdn.com/kf/Sb84aaca4a10743449a9f92dc72107629K.jpg_350x350.jpg"
   );
 
-  PARTS.BINDING_SCREW_5x20.addURL(
+  PARTS.THREADED_DOWEL_5x30.addURL(
     "AliExpress",
-    "https://s.click.aliexpress.com/e/_c3Cix3sZ",
-    "https://ae01.alicdn.com/kf/Se2f441f103f64fb196151cee09aceb73U.jpg_350x350.jpg"
+    "https://s.click.aliexpress.com/e/_c2uaEjdx",
+    "https://ae01.alicdn.com/kf/H7652286943df46d6826cc0aed08a387c0.jpg_350x350.jpg"
+  );
+
+  PARTS.BALL_12MM_M5_THREADS.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c2whMXiV",
+    "https://ae01.alicdn.com/kf/S0abc3babb7124dd69a8f120fb48cc5c5e.jpg_350x350.jpg"
   );
 
   PARTS.SPRING_STEEL_0_3x3.addURL(
@@ -665,7 +672,8 @@ function bomSexball(cfg) {
   if (cfg.includeSexball !== "Yes") return [];
   const component = new Component("Sexball", 1);
   component.addPart(PARTS.SHCS_M4x8, 1);
-  component.addPart(PARTS.BINDING_SCREW_5x20, 1);
+  component.addPart(PARTS.THREADED_DOWEL_5x30, 1);
+  component.addPart(PARTS.BALL_12MM_M5_THREADS, 1);
   component.addPart(PARTS.M2x8_SELF_TAP, 4);
   component.addPart(PARTS.SLEEVE_BEARING_5x7x8, 2);
   component.addPart(PARTS.Z_ENDSTOP_PCB, 1);
