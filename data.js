@@ -12,17 +12,27 @@ const TOOLHEAD_TYPES = [
 ];
 
 class Part {
-  constructor({ name, unit, magnetic = false, category = "unspecified", urls = [] }) {
+  constructor({ name, unit, magnetic = false, category = "unspecified" }) {
     this.name = name;
     this.unit = unit;
     this.magnetic = magnetic;
     this.category = category;
 
-    // Array of reference / purchase URLs
-    this.urls = urls;
+    /**
+     * Vendor → URL map
+     * e.g. { AliExpress: "...", LDO: "...", McMaster: "..." }
+     */
+    this.urls = new Map();
 
     /** @type {Set<Component>} */
     this.referencingComponents = new Set();
+  }
+
+  addURL(vendor, url, thumbnailUrl = null) {
+    this.urls.set(vendor, {
+      url,
+      thumb: thumbnailUrl
+    });
   }
 
   /**
@@ -73,15 +83,34 @@ function getExtrusionPart(profile, lengthMm) {
   const key = `${profile}-${lengthMm}`;
 
   if (!EXTRUSION_PARTS.has(key)) {
-    EXTRUSION_PARTS.set(
-      key,
-      new Part({
-        name: `Extrusion ${profile} ${lengthMm} mm`,
-        unit: "pcs",
-        category: "Structural",
-        magnetic: false
-      })
-    );
+    const part = new Part({
+      name: `Extrusion ${profile} ${lengthMm} mm`,
+      unit: "pcs",
+      category: "Structural",
+      magnetic: false
+    });
+
+    // ---------------------------------------------
+    // Vendor links by extrusion profile
+    // ---------------------------------------------
+
+    if (profile === "2020") {
+      part.addURL(
+        "AliExpress",
+        "https://s.click.aliexpress.com/e/_c3mYNhWz",
+        "https://ae01.alicdn.com/kf/Scf06727e319b459e9492098fa96fb27bk.jpg_350x350.jpg"
+      );
+    }
+
+    if (profile === "1515") {
+      part.addURL(
+        "AliExpress",
+        "https://s.click.aliexpress.com/e/_c3vLqQ5P",
+        "https://ae01.alicdn.com/kf/S090f9c33d4da428098dc09f54eba86d5A.jpg_80x80.jpg"
+      );
+    }
+
+    EXTRUSION_PARTS.set(key, part);
   }
 
   return EXTRUSION_PARTS.get(key);
@@ -94,15 +123,15 @@ function getExtrusionPart(profile, lengthMm) {
 
 const PARTS = {
   SHCS_M3x8: new Part({ name: "SHCS M3x8", unit: "pcs", category: "Fasteners" }),
+  SHCS_M3x10: new Part({ name: "SHCS M3x10", unit: "pcs", category: "Fasteners" }),
+  SHCS_M3x12: new Part({ name: "SHCS M3x12", unit: "pcs", category: "Fasteners" }),
   SHCS_M3x16: new Part({ name: "SHCS M3x16", unit: "pcs", category: "Fasteners" }),
   SHCS_M3x20: new Part({ name: "SHCS M3x20", unit: "pcs", category: "Fasteners" }),
   SHCS_M3x30: new Part({ name: "SHCS M3x30", unit: "pcs", category: "Fasteners" }),
-  SHCS_M3x40: new Part({ name: "SHCS M3x40", unit: "pcs", category: "Fasteners" }),
-  SHCS_M3x50: new Part({ name: "SHCS M3x50", unit: "pcs", category: "Fasteners" }),
-  SHCS_M3x10: new Part({ name: "SHCS M3x10", unit: "pcs", category: "Fasteners" }),
-  SHCS_M3x12: new Part({ name: "SHCS M3x12", unit: "pcs", category: "Fasteners" }),
   SHCS_M3x35: new Part({ name: "SHCS M3x35", unit: "pcs", category: "Fasteners" }),
+  SHCS_M3x40: new Part({ name: "SHCS M3x40", unit: "pcs", category: "Fasteners" }),
   SHCS_M3x45: new Part({ name: "SHCS M3x45", unit: "pcs", category: "Fasteners", magnetic: true }),
+  SHCS_M3x50: new Part({ name: "SHCS M3x50", unit: "pcs", category: "Fasteners" }),
   SHCS_M4x8: new Part({ name: "SHCS M4x8", unit: "pcs", category: "Fasteners" }),
   BHCS_M3x8: new Part({ name: "BHCS M3x8", unit: "pcs", category: "Fasteners" }),
   BHCS_M3x12: new Part({ name: "BHCS M3x12", unit: "pcs", category: "Fasteners" }),
@@ -110,22 +139,19 @@ const PARTS = {
   BHCS_M3x20: new Part({ name: "BHCS M3x20", unit: "pcs", category: "Fasteners" }),
   BHCS_M5x16: new Part({ name: "BHCS M5x16", unit: "pcs", category: "Fasteners" }),
   FHCS_M3x6: new Part({ name: "FHCS M3x6", unit: "pcs", category: "Fasteners", magnetic: true }),
-  M3_HEAT_INSERTS: new Part({ name: "M3 Heat Inserts", unit: "pcs", category: "Fasteners" }),
-  M3_HEAT_SET_INSERT: new Part({ name: "M3 Heat Set Insert", unit: "pcs", category: "Fasteners" }),
+  M3_HEATSET_INSERTS: new Part({ name: "M3 Heatset Insert", unit: "pcs", category: "Fasteners" }),
   M3_TNUT_HAMMERHEAD: new Part({ name: "M3 T-Nut Hammerhead", unit: "pcs", category: "Fasteners" }),
-  M3_TNUT: new Part({ name: "M3 T-Nut", unit: "pcs", category: "Fasteners" }),
-  M3_HAMMER_NUT: new Part({ name: "M3 Hammer Nut", unit: "pcs", category: "Fasteners" }),
-  M5_SHIM: new Part({ name: "M5 Shim", unit: "pcs", category: "Fasteners" }),
-  BINDING_SCREW_5x20: new Part({ name: "5 mm x 20 mm Binding Screw", unit: "pcs", category: "Fasteners" }),
+  M5_SHIM: new Part({ name: "M5 1mm thick Shim", unit: "pcs", category: "Fasteners" }),
+  BINDING_SCREW_5x20: new Part({ name: "M5 20 mm Binding Screw", unit: "pcs", category: "Fasteners" }),
   M2x8_SELF_TAP: new Part({ name: "M2x8 Self Tapping Screw", unit: "pcs", category: "Fasteners" }),
   MAGNET_6x3_N52: new Part({ name: "6x3 mm N52 Magnet", unit: "pcs", category: "Magnets" }),
   BEARING_625_2RS: new Part({ name: "625-2RS Bearing", unit: "pcs", category: "Mechanical" }),
-  SPRING_STEEL_7x0_1x36: new Part({ name: "Spring Steel 7x0.1x36 mm", unit: "pcs", category: "Mechanical" }),
+  SPRING_STEEL_7x0_1x36: new Part({ name: "Spring Steel 0.1x7mm, 36 mm long", unit: "pcs", category: "Mechanical" }),
   PEN_SPRING: new Part({ name: "Pen Spring", unit: "pcs", category: "Mechanical" }),
   SPRING_STEEL_0_3x3: new Part({ name: "Spring Steel 0.3x3 mm", unit: "by length needed", category: "Mechanical" }),
   BRASS_BUSHING_4_6_6: new Part({ name: "4 mm ID 6 mm OD 6 mm Brass Bushing", unit: "pcs", category: "Mechanical" }),
   SLEEVE_BEARING_5x7x8: new Part({ name: "5x7x8 Sleeve Bearing", unit: "pcs", category: "Mechanical" }),
-  DOWEL_PIN_4x12_SS: new Part({ name: "Ø4x12 mm Stainless Dowel Pin (Rounded)", unit: "pcs", category: "Structural" }),
+  DOWEL_PIN_4x12_SS: new Part({ name: "OD Ø4, 12mm long (M3x12) mm Round Head Stainless Dowel Pin", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_483x223: new Part({ name: "Top Hat Panel 483x223x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_433x173: new Part({ name: "Top Hat Panel 433x173x3 mm", unit: "pcs", category: "Structural" }),
   TOP_HAT_PANEL_383x173: new Part({ name: "Top Hat Panel 383x173x3 mm", unit: "pcs", category: "Structural" }),
@@ -141,6 +167,211 @@ const PARTS = {
   PANEL_FOAM_TAPE_5x1x5M: new Part({ name: "5 mm x 1 mm x 5 m Panel Foam Tape", unit: "pcs", category: "Consumables" })
 };
 
+function initPartsURLsAliexpress() {
+  const SHCS_M3_ALIEXPRESS = {
+    vendor: "AliExpress",
+    url: "https://s.click.aliexpress.com/e/_c3e7Mo4d",
+    thumb: "https://ae01.alicdn.com/kf/S9a9b9963cff8455b9303da8545230d22k.jpg_350x350.jpg"
+  };
+
+  const shcsM3Parts = [
+    PARTS.SHCS_M3x8,
+    PARTS.SHCS_M3x10,
+    PARTS.SHCS_M3x12,
+    PARTS.SHCS_M3x16,
+    PARTS.SHCS_M3x20,
+    PARTS.SHCS_M3x30,
+    PARTS.SHCS_M3x40,
+    PARTS.SHCS_M3x45,
+    PARTS.SHCS_M3x50,
+    PARTS.SHCS_M4x8
+  ];
+
+  for (const part of shcsM3Parts) {
+    part.addURL(
+      SHCS_M3_ALIEXPRESS.vendor,
+      SHCS_M3_ALIEXPRESS.url,
+      SHCS_M3_ALIEXPRESS.thumb
+    );
+  }
+
+  PARTS.SHCS_M3x35.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3cHdkBT",
+    "https://ae01.alicdn.com/kf/S20f46594950f4d799f745ff8026fb5926.jpg_350x350.jpg"
+  );
+
+
+  const BHCS_M3_ALIEXPRESS = {
+    vendor: "AliExpress",
+    url: "https://s.click.aliexpress.com/e/_c3u6Qs1P",
+    thumb: "https://ae01.alicdn.com/kf/Se307e978b2684e1aaf84db3906f04f4ay.png_350x350.png"
+  };
+
+  const bhcsM3Parts = [
+    PARTS.BHCS_M3x6,
+    PARTS.BHCS_M3x8,
+    PARTS.BHCS_M3x12,
+    PARTS.BHCS_M3x20
+  ];
+
+  for (const part of bhcsM3Parts) {
+    part.addURL(
+      BHCS_M3_ALIEXPRESS.vendor,
+      BHCS_M3_ALIEXPRESS.url,
+      BHCS_M3_ALIEXPRESS.thumb
+    );
+  }
+
+  PARTS.FHCS_M3x6.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4TTMg3T",
+    "https://ae01.alicdn.com/kf/Sa4a9cc975a114ac5a4424dfabd937a79Z.jpg_350x350.jpg"
+  );
+
+  PARTS.M2x8_SELF_TAP.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3Reo36H",
+    "https://ae01.alicdn.com/kf/H8d9c8fc7f54b4638ac29a5284a3b193ca.jpg_350x350.jpg"
+  );
+
+  PARTS.M3_HEATSET_INSERTS.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c2wRvlAl",
+    "https://ae01.alicdn.com/kf/S6663a6239b1f403681c76c132541811eq.jpg_350x350.jpg"
+  );
+
+  PARTS.M3_TNUT_HAMMERHEAD.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4P5Xo6Z",
+    "https://ae01.alicdn.com/kf/S30968049472b4bf0851a89c159812331U.jpg_350x350.jpg"
+  );
+
+  PARTS.MAGNET_6x3_N52.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c2Rc4afT",
+    "https://ae01.alicdn.com/kf/S35d86abd4b35419cbe5b1e61ae5d2166T.jpg_350x350.jpg"
+  );
+
+  PARTS.BRASS_BUSHING_4_6_6.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3rmkynL",
+    "https://ae01.alicdn.com/kf/H0ce345d0973e4066b0bb202545eec2b7G.jpg_350x350.jpg"
+  );
+
+  PARTS.SLEEVE_BEARING_5x7x8.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3rmkynL",
+    "https://ae01.alicdn.com/kf/H0ce345d0973e4066b0bb202545eec2b7G.jpg_350x350.jpg"
+  );
+
+  PARTS.SPRING_STEEL_7x0_1x36.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3YCPKHB",
+    "https://ae01.alicdn.com/kf/S7a404111905341479571cd9148e0ac96C.jpg_350x350.jpg"
+  );
+
+  PARTS.PEN_SPRING.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4pnQKdn",
+    "https://ae01.alicdn.com/kf/Sb84aaca4a10743449a9f92dc72107629K.jpg_350x350.jpg"
+  );
+
+  PARTS.BINDING_SCREW_5x20.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3Cix3sZ",
+    "https://ae01.alicdn.com/kf/Se2f441f103f64fb196151cee09aceb73U.jpg_350x350.jpg"
+  );
+
+  PARTS.SPRING_STEEL_0_3x3.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c2y7Z1cZ",
+    "https://ae01.alicdn.com/kf/S54f3b32f37c3464dbe07e668f2f2fcdf5.jpg_350x350.jpg"
+  );
+
+  PARTS.DOWEL_PIN_4x12_SS.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4E0EwYd",
+    "https://ae01.alicdn.com/kf/S52a47bffe3124ca5960765d742d301e8N.jpg_350x350.jpg"
+  );
+
+  PARTS.OPTOTAP_SENSOR_PCB.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c41u1mAt",
+    "https://ae01.alicdn.com/kf/Sa03fd7d6a46a45e6ae8b2e1bf099bbecf.png_350x350.png"
+  );
+
+  PARTS.FYSETC_CNC_SHUTTLE.addURL(
+    "AliExpress (with Optotap PCB)",
+    "https://s.click.aliexpress.com/e/_c41u1mAt",
+    "https://ae01.alicdn.com/kf/Sa03fd7d6a46a45e6ae8b2e1bf099bbecf.png_350x350.png"
+  );
+
+  PARTS.Z_ENDSTOP_PCB.addURL(
+    "AliExpress (kit)",
+    "https://s.click.aliexpress.com/e/_c45Ajyu5",
+    "https://ae01.alicdn.com/kf/Sa773866910f8404da5bd74170ea805ddZ.jpg_350x350.jpg"
+  );
+
+  PARTS.Z_ENDSTOP_PCB.addURL(
+    "AliExpress (PCB)",
+    "https://s.click.aliexpress.com/e/_c3PP9u2t",
+    "https://ae01.alicdn.com/kf/Se250a29015664cfeab6ff61156545eb8o.jpg_350x350.jpg"
+  );
+
+  PARTS.PTFE_TUBE_WIPER.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4edDplF",
+    "https://ae01.alicdn.com/kf/S2767dff08dc144dab51e5dba5478a549j.jpg_350x350.jpg"
+  );
+
+  PARTS.RTV_SILICONE.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3lfZUnb",
+    "https://ae01.alicdn.com/kf/S00ec158a6bea4d40897fa85cb9caf5dcw.jpg_350x350.jpg"
+  );
+
+  PARTS.BHCS_M5x16.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3JZWC6p",
+    "https://ae01.alicdn.com/kf/S17f7338c44c041e0aea2ba55dd8e436eS.jpg_350x350.jpg"
+  );
+
+  PARTS.M5_SHIM.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4rINKoz",
+    "https://ae01.alicdn.com/kf/Sfadbc99df5b547da97f6fc5ed6d40fe7u.jpg_80x80.jpg"
+  );
+
+  PARTS.BEARING_625_2RS.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3FPF3iz",
+    "https://ae01.alicdn.com/kf/Sd87017e9b4c54ddb9109721f25fd528eM.jpg_350x350.jpg"
+  );
+
+  PARTS.OV9726_CAMERA.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c3Myk7FB",
+    "https://ae01.alicdn.com/kf/Se1b2047f03964691ad19563f95b66149V.jpg_350x350.jpg"
+  );
+
+  PARTS.WHITE_LED_5V_3MM.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4BbZnNj",
+    "https://ae01.alicdn.com/kf/H0867b0db56724cdcaf47b4f79cc5747aF.jpg_350x350.jpg"
+  );
+
+  PARTS.PANEL_FOAM_TAPE_5x1x5M.addURL(
+    "AliExpress",
+    "https://s.click.aliexpress.com/e/_c4e5WCY9",
+    "https://ae01.alicdn.com/kf/Scb7e80000a364e29947eb531afbe436bi.jpg_350x350.jpg"
+  );
+}
+
+function initPartsURLs() {
+    initPartsURLsAliexpress();
+}
+
 function resetBomState() {
   // Clear references on fixed parts
   for (const p of Object.values(PARTS)) p.referencingComponents.clear();
@@ -152,14 +383,14 @@ function resetBomState() {
 function bomDockFrame(cfg) {
   const component = new Component("Dock Frame", cfg.toolheadCount);
   component.addPart(PARTS.SHCS_M3x16, 4);
-  component.addPart(PARTS.M3_HEAT_INSERTS, 6);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 6);
   return component;
 }
 
 function bomDock(cfg) {
   const component = new Component("Dock", cfg.toolheadCount);
 
-  component.addPart(PARTS.M3_HEAT_INSERTS, 7);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 7);
 
   if (cfg.dockWidth === "Standard") {
     component.addPart(PARTS.SHCS_M3x20, 6);
@@ -189,14 +420,14 @@ function bomUmbilical(cfg) {
 
 function bomDockBlocker(cfg) {
   const component = new Component("Dock Blocker", cfg.toolheadCount);
-  component.addPart(PARTS.M3_HEAT_INSERTS, 6);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 6);
   if (cfg.blockerType === "SpringSteel") component.addPart(PARTS.SPRING_STEEL_7x0_1x36, 1);
   else { component.addPart(PARTS.SHCS_M3x16, 1); component.addPart(PARTS.PEN_SPRING, 1); }
   return component;
 }
 
 function addDockBaseCommon(component) {
-  component.addPart(PARTS.M3_HEAT_INSERTS, 4);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 4);
   component.addPart(PARTS.DOWEL_PIN_4x12_SS, 3);
   component.addPart(PARTS.MAGNET_6x3_N52, 1);
   component.addPart(PARTS.FHCS_M3x6, 2);
@@ -214,7 +445,7 @@ function addDockBaseDragonBurnerLike(component, cfg) {
 
   component.addPart(PARTS.BHCS_M3x12, count * 1);
   component.addPart(PARTS.SHCS_M3x35, count * 2);
-  component.addPart(PARTS.M3_HEAT_INSERTS, count * 2);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, count * 2);
   component.addPart(PARTS.BHCS_M3x8, count * 2);
 }
 
@@ -223,7 +454,7 @@ function addDockBaseBlackbird(component, cfg) {
   if (!count) return;
 
   component.addPart(PARTS.BHCS_M3x12, count * 1);
-  component.addPart(PARTS.M3_HEAT_INSERTS, count * 2);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, count * 2);
   component.addPart(PARTS.BHCS_M3x8, count * 2);
 }
 
@@ -264,7 +495,7 @@ function buildPrintedShuttle() {
 
   shuttle.addPart(PARTS.SHCS_M3x10, 4);
   shuttle.addPart(PARTS.SHCS_M3x30, 2);
-  shuttle.addPart(PARTS.M3_HEAT_INSERTS, 6);
+  shuttle.addPart(PARTS.M3_HEATSET_INSERTS, 6);
   shuttle.addPart(PARTS.BHCS_M3x8, 4);
   shuttle.addPart(PARTS.MAGNET_6x3_N52, 3);
   shuttle.addPart(PARTS.BHCS_M3x6, 4);
@@ -281,7 +512,7 @@ function buildFysetcCNCShuttle() {
   shuttle.addPart(PARTS.FYSETC_CNC_SHUTTLE, 1);
   shuttle.addPart(PARTS.SHCS_M3x10, 4);
   shuttle.addPart(PARTS.SHCS_M3x30, 2);
-  shuttle.addPart(PARTS.M3_HEAT_INSERTS, 6);
+  shuttle.addPart(PARTS.M3_HEATSET_INSERTS, 6);
   shuttle.addPart(PARTS.BHCS_M3x8, 4);
 
   return [shuttle];
@@ -293,7 +524,7 @@ function buildLDOCNCShuttle() {
   shuttle.addPart(PARTS.LDO_CNC_SHUTTLE, 1);
   shuttle.addPart(PARTS.SHCS_M3x10, 4);
   shuttle.addPart(PARTS.SHCS_M3x50, 2);
-  shuttle.addPart(PARTS.M3_HEAT_INSERTS, 6);
+  shuttle.addPart(PARTS.M3_HEATSET_INSERTS, 6);
 
   return [shuttle];
 }
@@ -310,13 +541,11 @@ function buildPrintedTopHat() {
 
   component.addPart(PARTS.SHCS_M3x8, 48);
   component.addPart(PARTS.BHCS_M3x8, 24);
-  component.addPart(PARTS.M3_HEAT_INSERTS, 56);
-  component.addPart(PARTS.M3_TNUT, 16);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 56);
+  component.addPart(PARTS.M3_TNUT_HAMMERHEAD, 16);
 
   return component;
 }
-
-
 
 function bomTopHat(cfg) {
   if (cfg.topHatType === "Extrusion") return buildExtrusionTopHat(cfg);
@@ -371,7 +600,7 @@ function buildExtrusionTopHat(cfg) {
   component.addPart(PARTS.M5_SHIM, 2);
   component.addPart(PARTS.SHCS_M3x8, 59);
   component.addPart(PARTS.SHCS_M3x12, 12);
-  component.addPart(PARTS.M3_TNUT, 82);
+  component.addPart(PARTS.M3_TNUT_HAMMERHEAD, 82);
 
   // Mechanical / Consumables
   component.addPart(PARTS.BEARING_625_2RS, 2);
@@ -391,10 +620,10 @@ function buildStandardDoorBuffer(cfg) {
   const component = new Component("Door Buffer", 1);
   const cb = CROSSBAR_LENGTHS[cfg.printerModel] || {};
 
-  component.addPart(PARTS.M3_TNUT, 22);
+  component.addPart(PARTS.M3_TNUT_HAMMERHEAD, 22);
   component.addPart(PARTS.SHCS_M3x8, 20);
   component.addPart(PARTS.SHCS_M3x20, 2);
-  component.addPart(PARTS.M3_HEAT_INSERTS, 8);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 8);
 
   if (cb.draftshift != null) component.addPart(getExtrusionPart(cfg.extrusionSize, cb.draftshift), 1);
 
@@ -406,9 +635,9 @@ function buildLDODoorBuffer(cfg) {
   const cb = CROSSBAR_LENGTHS[cfg.printerModel] || {};
   const len = cb.ldo ?? cb.draftshift;
 
-  component.addPart(PARTS.M3_HEAT_SET_INSERT, 8);
+  component.addPart(PARTS.M3_HEATSET_INSERTS, 8);
   component.addPart(PARTS.SHCS_M3x8, 24);
-  component.addPart(PARTS.M3_HAMMER_NUT, 24);
+  component.addPart(PARTS.M3_TNUT_HAMMERHEAD, 24);
   component.addPart(PARTS.BHCS_M5x16, 2);
 
   if (len != null) component.addPart(getExtrusionPart(cfg.extrusionSize, len), 1);
@@ -473,4 +702,8 @@ function getAllParts() {
     ...Object.values(PARTS),
     ...Array.from(EXTRUSION_PARTS.values())
   ];
+}
+
+function dataInit() {
+  initPartsURLs();
 }

@@ -193,12 +193,36 @@ function renderComponentHeader(tbody, label) {
   tbody.appendChild(tr);
 }
 
+function renderPartLinks(urls) {
+  if (!urls || urls.size === 0) return "";
+
+  return Array.from(urls.entries())
+    .map(([vendor, { url, thumb }]) => {
+      if (!thumb) {
+        return `<a href="${escapeHtml(url)}" target="_blank">${escapeHtml(vendor)}</a>`;
+      }
+
+      return `
+        <a href="${escapeHtml(url)}"
+           target="_blank"
+           class="part-link">
+          ${escapeHtml(vendor)}
+          <img src="${escapeHtml(thumb)}"
+               alt=""
+               loading="lazy">
+        </a>
+      `;
+    })
+    .join(" ");
+}
+
 function renderRow(tbody, {
   part,
   component,
   qty,
   unit,
-  magnetic
+  magnetic,
+  urls
 }) {
   const ordered = loadOrdered();
   const isOrdered = !!ordered[part];
@@ -210,17 +234,22 @@ function renderRow(tbody, {
              data-part="${escapeHtml(part)}"
              ${isOrdered ? "checked" : ""}>
     </td>
+
     <td><strong>${escapeHtml(part)}</strong></td>
+
     <td style="text-align:center;">
-      ${
-        magnetic
-          ? `<span title="Must be ferromagnetic steel">✓</span>`
-          : ""
-      }
+      ${magnetic ? `<span title="Must be ferromagnetic steel">✓</span>` : ""}
     </td>
+
     <td class="muted">${escapeHtml(component)}</td>
+
     <td>${qty}</td>
+
     <td class="muted">${escapeHtml(unit)}</td>
+
+    <td class="part-links">
+      ${renderPartLinks(urls)}
+    </td>
   `;
   tbody.appendChild(tr);
 }
@@ -256,7 +285,8 @@ function renderByPart(components) {
         .sort()
         .join("; "),
       qty: part.getQuantity(),
-      unit: part.unit
+      unit: part.unit,
+      urls: part.urls
     });
   }
 }
@@ -294,7 +324,8 @@ function renderByComponent(components) {
         magnetic: part.magnetic,
         component: component.name,
         qty: component.getQuantityForPart(part),
-        unit: part.unit
+        unit: part.unit,
+        urls: part.urls
       });
     }
   }
@@ -493,6 +524,8 @@ async function copyPermalink() {
  ************************************************************/
 
 function init() {
+  dataInit();
+
   let lastToolheads = [];
 
   // ---------------------------------------------

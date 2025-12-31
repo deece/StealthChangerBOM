@@ -165,3 +165,32 @@ summary .muted.small {
   padding-left: 28px; /* indent under component */
   border-bottom: none;
 }
+
+
+/* ---------- Part vendor links ---------- */
+
+.part-link {
+  font-size: 11px;
+  opacity: 0.8;
+  text-decoration: underline;
+  position: relative;
+}
+
+.part-link img {
+  position: absolute;
+  top: 1.4em;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  background: #12151b;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 6px;
+  padding: 4px;
+  display: none;
+  z-index: 100;
+}
+
+.part-link:hover img {
+  display: block;
+}
